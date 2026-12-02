@@ -84,17 +84,73 @@ See `docs/MACOS.md`. Platform facts baked into the code:
 - **madmom**: PyPI 0.16.1 doesn't build under PEP 517 on macOS either → git
   build with `--no-build-isolation` (same recipe as the Linux AppImage).
   Requires Xcode CLT (clang); setup checks for it.
-- **ffmpeg from Homebrew**: `core/config.py` resolves `/opt/homebrew/bin`
-  (arm64) and `/usr/local/bin` (Intel) explicitly, because Finder-launched
-  apps don't have the brew prefixes in PATH.
+- **ffmpeg**: `core/config.py` resolves `/opt/homebrew/bin` (arm64) and
+  `/usr/local/bin` (Intel) explicitly, because Finder-launched apps don't
+  have the brew prefixes in PATH — then `core/ffmpeg/bin/` (gitignored),
+  where `setup_desktop.py` drops static ffmpeg/ffprobe builds on Intel.
 - **Device**: CPU by default everywhere on macOS. MPS (M1+) is opt-in via
   `STEMTUBE_USE_MPS=1` (`core/stems_extractor.py: _pick_device`), with
   `PYTORCH_ENABLE_MPS_FALLBACK=1` set automatically; flip the default only
   after validation on real Apple Silicon hardware. MSST stays CUDA-only.
-- **faster-whisper** is best-effort on Intel mac (ctranslate2 dropped
-  x86_64-mac wheels); lyrics detection degrades gracefully when missing.
+- **faster-whisper** is best-effort on Intel mac (pip may have to walk back
+  to an older ctranslate2 with an x86_64-mac wheel); lyrics detection
+  degrades gracefully when missing. Validated working in December 2026
+  (faster-whisper 1.2.1, ctranslate2 4.9.1, onnxruntime 1.23.2).
 - `app.py: configure_gpu_and_restart()` short-circuits on Darwin (no
   cuDNN/LD_LIBRARY_PATH logic, no re-exec).
+
+**Gotchas learned validating this on a real Intel Mac** (Hackintosh i5-7400,
+8 GB, macOS 15 — don't rediscover them):
+- **The in-app updater is disabled on Darwin** (`core/updater.py:
+  check_and_apply`). Its manifest comes from `main`, which lacks the macOS
+  code; a fresh checkout has no recorded commit, so the updater "trusts the
+  manifest" and overwrites `app.py`, `launcher.py`, `core/config.py`,
+  `core/stems_extractor.py` with the Windows/Linux versions on first launch.
+  Remove the guard only once manifests are generated from a tree that
+  contains the macOS variant.
+- **Homebrew has no Intel bottles anymore** — `brew install ffmpeg` compiles
+  ffmpeg and all its dependencies from source there. Setup downloads pinned,
+  sha256-checked static builds from evermeet.cx instead (`FFMPEG_MAC_INTEL`).
+  When bumping the version, update both URLs and both checksums.
+- **numpy must stay 1.26.x on Intel** (torch 2.2.2 is a NumPy-1 build) while
+  current scipy/librosa require NumPy 2. Setup exports `PIP_CONSTRAINT`
+  (`venv/intel-mac-constraints.txt`: torch, torchaudio, numpy) so the
+  resolver picks compatible releases. Never `pip install` into that venv
+  without it.
+- **Intel-mac wheels are disappearing** (llvmlite > 0.45, hence numba > 0.62,
+  have none). Setup adds `--only-binary :all: --no-binary demucs` on Intel so
+  pip walks back to the last release with a wheel instead of compiling an
+  sdist (llvmlite needs LLVM). A new sdist-only pure-Python dependency must
+  be added to that `--no-binary` list.
+- **Two Intel OpenMP runtimes = dead server.** The torch 2.2.2 and
+  ctranslate2 (faster-whisper) wheels each bundle `libiomp5.dylib`. The first
+  song with vocals starts lyrics detection, both copies go live in the server
+  process and it dies: `OMP: Error #15` or a segfault in `__kmp_suspend`
+  (macOS shows "Python quit unexpectedly"). `setup_desktop.py:
+  dedupe_intel_mac_openmp()` symlinks every copy to `torch/lib/libiomp5.dylib`
+  (dyld then loads it once). A song without vocals never triggers it — always
+  test with a sung/spoken track. Re-run the setup after touching
+  faster-whisper/ctranslate2/torch in the venv.
+- **PyAV 19 breaks faster-whisper (all platforms)**: it removed
+  `av.open(metadata_errors=...)`, which faster-whisper <= 1.2.1 still passes
+  (`TypeError` on every transcription). Setup pins `av<19`; drop the pin when
+  faster-whisper catches up.
+- **madmom's `--no-build-isolation` build needs setuptools in the venv** —
+  Python 3.12 venvs don't ship it (`No module named 'setuptools'`). Setup
+  installs setuptools + wheel first.
+- **python.org Python has no root certificates** until `Install
+  Certificates.command` runs: urllib downloads (ffmpeg archive, Demucs
+  weights via torch.hub) die with `CERTIFICATE_VERIFY_FAILED`. Setup runs it
+  when the CA file is missing (`ensure_macos_ssl_certs`).
+- **No Xcode CLT = no `git`, no `python3`**: on a virgin Mac those are stubs
+  that pop the CLT install dialog. Don't call them from setup code paths that
+  run before the clang check.
+- `setup_desktop.py` now exits 1 and lists what failed instead of printing
+  "Setup complete!" over pip errors (it used to hide a failed essentials
+  batch and a failed madmom build).
+- Running from the source tree is "dev mode": user data lives in `core/`, and
+  the app rewrites the tracked `core/config.json` (absolute `ffmpeg_path`).
+  Never commit that file from a machine that ran the app.
 
 ## Linux distribution (AppImage)
 
