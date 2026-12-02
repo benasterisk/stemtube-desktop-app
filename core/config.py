@@ -108,10 +108,13 @@ if platform.system() == "Windows":
 elif platform.system() == "Darwin":
     # Homebrew installs to /opt/homebrew (Apple Silicon) or /usr/local (Intel),
     # which are NOT in PATH when the app is launched from Finder/Dock.
+    # Last candidate: the static build setup_desktop.py drops into
+    # core/ffmpeg/bin on Intel Macs (Homebrew has no Intel bottles anymore).
     def _mac_tool(name):
         for cand in (shutil.which(name),
                      f"/opt/homebrew/bin/{name}",
-                     f"/usr/local/bin/{name}"):
+                     f"/usr/local/bin/{name}",
+                     os.path.join(FFMPEG_DIR, "bin", name)):
             if cand and os.path.exists(cand):
                 return cand
         return name  # last resort: rely on PATH at call time

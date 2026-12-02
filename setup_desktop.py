@@ -44,6 +44,15 @@ VENV_DIR = "venv"
 PYTHON_MIN_VERSION = (3, 12)
 FFMPEG_WIN_URL = "https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/ffmpeg-master-latest-win64-gpl.zip"
 
+# Static Intel-mac builds (pinned + checksummed): Homebrew no longer ships
+# x86_64 macOS bottles, so there is nothing quick to `brew install` there.
+FFMPEG_MAC_INTEL = {
+    "ffmpeg": ("https://evermeet.cx/ffmpeg/ffmpeg-9.1.zip",
+               "9962f7b3c01af9ac89673c91df9ef998343a280ac0857c295e2d2a301820598a"),
+    "ffprobe": ("https://evermeet.cx/ffmpeg/ffprobe-9.1.zip",
+                "fe81b028c213d6387a5c6b315692b3ceddcd31eb6dae55bbcae257a862573918"),
+}
+
 ESSENTIAL_PACKAGES = [
     "flask",
     "flask-login",
@@ -58,10 +67,15 @@ ESSENTIAL_PACKAGES = [
     "scipy",
     "scikit-learn",
     "faster-whisper",
+    "av<19",              # PyAV 19 removed av.open(metadata_errors=...), which
+                          # faster-whisper (<= 1.2.1) still passes: every
+                          # transcription dies with a TypeError
     "pychord",
     "mir_eval",           # Required by BTC chord detector
     "beautifulsoup4",
     "werkzeug",
+    "reportlab",          # Chord chart PDF export (core/chord_chart_pdf.py)
+    "psutil",             # System stats (routes/admin_api.py)
 ]
 # msaf is intentionally omitted: it imports scipy.inf which was removed
 # in SciPy 1.13+, breaking import. Structure detection falls back gracefully
@@ -74,6 +88,17 @@ IS_MAC = platform.system() == "Darwin"
 MAC_ARM = IS_MAC and platform.machine() == "arm64"
 # Last torch/torchaudio release with macOS x86_64 (Intel) wheels.
 MAC_INTEL_TORCH_PIN = ["torch==2.2.2", "torchaudio==2.2.2"]
+# torch 2.2.2 is built against NumPy 1.x: NumPy 2 breaks torch <-> numpy.
+MAC_INTEL_NUMPY_PIN = "numpy==1.26.4"
+# Projects are dropping macOS x86_64 wheels one by one (llvmlite after 0.45,
+# so numba after 0.62). When the newest release only has an sdist, pip tries
+# to compile it (llvmlite needs a full LLVM) and the whole batch fails. Restricting pip to wheels makes the resolver walk back to the
+# last release that still ships an Intel-mac wheel. demucs 4.0.1 is the one
+# pure-Python dependency published as sdist only.
+INTEL_MAC_WHEELS_ONLY = ["--only-binary", ":all:", "--no-binary", "demucs"]
+
+# Non-optional pip installs that failed, reported at the end of the setup.
+FAILED_INSTALLS = []
 # madmom 0.16.1 from PyPI does not build under PEP 517 (its isolated build
 # env can't see Cython); the git build (0.17.dev0) works — same fix as the
 # Linux AppImage build.
@@ -120,22 +145,61 @@ def check_macos_prereqs():
             pass
 
     # Xcode Command Line Tools (clang) — required to compile madmom.
-    if not shutil.which("clang"):
+    # /usr/bin/clang always exists on macOS: without the CLT it is a stub that
+    # pops the install dialog, so `which clang` proves nothing — ask xcode-select.
+    try:
+        has_clt = subprocess.run(["xcode-select", "-p"], capture_output=True,
+                                 timeout=10).returncode == 0
+    except Exception:
+        has_clt = bool(shutil.which("clang"))
+    if not has_clt:
         log("Xcode Command Line Tools not found (clang missing).", "ERROR")
         log("Run:  xcode-select --install   then re-run this setup.", "WARN")
         sys.exit(1)
     log("Xcode Command Line Tools found (clang)", "OK")
 
     # FFmpeg — PATH plus the two Homebrew prefixes (arm64 / Intel).
-    for cand in (shutil.which("ffmpeg"), "/opt/homebrew/bin/ffmpeg", "/usr/local/bin/ffmpeg"):
+    for cand in (shutil.which("ffmpeg"), "/opt/homebrew/bin/ffmpeg", "/usr/local/bin/ffmpeg",
+                 os.path.join("core", "ffmpeg", "bin", "ffmpeg")):
         if cand and os.path.exists(cand):
             log(f"FFmpeg found: {cand}", "OK")
             break
     else:
-        log("FFmpeg not found — install it with:  brew install ffmpeg", "WARN")
+        if MAC_ARM:
+            log("FFmpeg not found — install it with:  brew install ffmpeg", "WARN")
+        else:
+            log("FFmpeg not found — a static build will be downloaded into core/ffmpeg/bin")
 
     arch = "Apple Silicon (arm64)" if MAC_ARM else "Intel (x86_64)"
     log(f"macOS detected — {arch}")
+
+    ensure_macos_ssl_certs()
+
+
+def ensure_macos_ssl_certs():
+    """python.org's macOS Python ships WITHOUT root certificates: until its
+    "Install Certificates.command" has been run, every HTTPS download made
+    with urllib (the FFmpeg archive below, the Demucs weights through
+    torch.hub) fails with CERTIFICATE_VERIFY_FAILED. The venv shares the
+    framework's OpenSSL directory, so fixing the base interpreter fixes both.
+    """
+    import ssl
+    cafile = ssl.get_default_verify_paths().openssl_cafile
+    if os.path.exists(cafile):  # also False for a dangling symlink
+        return
+    if "Python.framework" not in os.path.realpath(sys.base_prefix):
+        return  # Homebrew / conda / standalone builds bring their own CA bundle
+    script = f"/Applications/Python {sys.version_info.major}.{sys.version_info.minor}/Install Certificates.command"
+    if not os.path.exists(script):
+        log(f"No root certificates ({cafile} missing) and '{script}' not found — "
+            "model downloads may fail with CERTIFICATE_VERIFY_FAILED", "WARN")
+        return
+    log("Installing root certificates for python.org Python (Install Certificates.command)...")
+    r = subprocess.run([script], capture_output=True, text=True)
+    if r.returncode == 0 and os.path.exists(cafile):
+        log("Root certificates installed", "OK")
+    else:
+        log(f"Certificate install failed — run it by hand:  open '{script}'", "WARN")
 
 
 def detect_gpu():
@@ -201,15 +265,83 @@ def get_python():
     return os.path.join(VENV_DIR, "bin", "python")
 
 
-def pip_install(packages, extra_args=None):
-    """Install packages via pip."""
-    cmd = [get_pip(), "install"] + (extra_args or []) + packages
+def pip_install(packages, extra_args=None, optional=False, wheels_only=True):
+    """Install packages via pip.
+
+    optional: a failure is not recorded in FAILED_INSTALLS (best-effort deps).
+    wheels_only: on Intel Macs, add INTEL_MAC_WHEELS_ONLY (see there); pass
+    False for a deliberate source build (madmom from git).
+    """
+    extra = list(extra_args or [])
+    if wheels_only and IS_MAC and not MAC_ARM:
+        extra += INTEL_MAC_WHEELS_ONLY
+    cmd = [get_pip(), "install"] + extra + packages
     log(f"Installing: {', '.join(packages)}")
     result = subprocess.run(cmd, capture_output=True, text=True)
     if result.returncode != 0:
         log(f"pip install failed: {result.stderr[-500:]}", "ERROR")
+        if not optional:
+            FAILED_INSTALLS.append(", ".join(packages))
         return False
     return True
+
+
+def pin_intel_mac_stack():
+    """Intel Mac: make every pip call in this setup honour the torch 2.2.2 stack.
+
+    torch 2.2.2 is built against NumPy 1.x and cannot talk to NumPy 2
+    ("Numpy is not available"), while current scipy / librosa releases
+    *require* NumPy 2. Installing them unconstrained and downgrading numpy
+    afterwards leaves a broken mix. A constraints file exported through
+    PIP_CONSTRAINT lets pip's resolver pick the newest scipy / librosa / ...
+    that still support numpy 1.26, and stops any dependency from upgrading
+    torch.
+    """
+    if not IS_MAC or MAC_ARM:
+        return
+    path = os.path.abspath(os.path.join(VENV_DIR, "intel-mac-constraints.txt"))
+    with open(path, "w") as f:
+        f.write("\n".join(MAC_INTEL_TORCH_PIN + [MAC_INTEL_NUMPY_PIN]) + "\n")
+    os.environ["PIP_CONSTRAINT"] = path
+    log(f"Intel Mac: pip constrained to {', '.join(MAC_INTEL_TORCH_PIN + [MAC_INTEL_NUMPY_PIN])}")
+
+
+def dedupe_intel_mac_openmp():
+    """Intel Mac: leave ONE Intel OpenMP runtime (libiomp5.dylib) in the venv.
+
+    The torch 2.2.2 wheels and the ctranslate2 wheel (faster-whisper's engine)
+    each bundle their own copy. The server process loads both as soon as
+    lyrics detection starts, and two live copies of libiomp5 kill it: "OMP:
+    Error #15 ... libiomp5.dylib already initialized" (abort), or a plain
+    segfault in __kmp_suspend ("Python quit unexpectedly"). Every copy but
+    torch's is replaced by a symlink to it: dyld recognises the same file and
+    loads the runtime once. Idempotent; re-run the setup after upgrading
+    faster-whisper / ctranslate2 by hand.
+    """
+    if not IS_MAC or MAC_ARM:
+        return
+    import glob
+    site = glob.glob(os.path.join(VENV_DIR, "lib", "python3.*", "site-packages"))
+    if not site:
+        return
+    site = os.path.abspath(site[0])
+    canonical = os.path.join(site, "torch", "lib", "libiomp5.dylib")
+    if not os.path.isfile(canonical):
+        return
+    replaced = 0
+    # os.walk, not glob: the copies sit in hidden ".dylibs" folders, which
+    # glob's "**" skips.
+    dups = [os.path.join(root, "libiomp5.dylib")
+            for root, _dirs, files in os.walk(site) if "libiomp5.dylib" in files]
+    for dup in dups:
+        if os.path.islink(dup) or os.path.samefile(dup, canonical):
+            continue
+        os.remove(dup)
+        os.symlink(os.path.relpath(canonical, os.path.dirname(dup)), dup)
+        replaced += 1
+        log(f"OpenMP: {os.path.relpath(dup, site)} -> torch/lib/libiomp5.dylib")
+    if replaced:
+        log("Single OpenMP runtime enforced (torch + faster-whisper can share a process)", "OK")
 
 
 def install_pytorch(cuda_version=None, cpu_only=False):
@@ -317,13 +449,14 @@ def install_dependencies():
         # doesn't sink the whole essentials batch. Lyrics detection degrades
         # gracefully when faster-whisper is missing.
         essentials.remove("faster-whisper")
+        essentials.remove("av<19")
 
     log("Installing essential packages...")
     pip_install(essentials)
 
     if IS_MAC and not MAC_ARM:
         log("Installing faster-whisper (best-effort on Intel mac)...")
-        if not pip_install(["faster-whisper"]):
+        if not pip_install(["faster-whisper", "av<19"], optional=True):
             log("faster-whisper unavailable on this platform — lyrics detection disabled", "WARN")
 
     # Install demucs separately (needs torch first).
@@ -345,8 +478,11 @@ def install_dependencies():
         # PyPI madmom 0.16.1 fails under PEP 517 (isolated build env can't
         # see Cython); build the git version against the numpy/Cython we
         # just installed — same recipe as the Linux AppImage build.
+        # --no-build-isolation builds with the venv's own packages, and a
+        # Python 3.12 venv has no setuptools: install it (and wheel) first.
         log("Installing madmom (macOS — git build, compiled with clang)...")
-        if not pip_install([MADMOM_GIT], ["--no-build-isolation"]):
+        pip_install(["setuptools", "wheel"])
+        if not pip_install([MADMOM_GIT], ["--no-build-isolation"], wheels_only=False):
             log("madmom build failed — check that Xcode CLT are installed", "ERROR")
     else:
         pip_install(["madmom"])
@@ -361,8 +497,45 @@ def install_dependencies():
         log("madmom patch skipped (non-critical)", "WARN")
 
 
+def _download_ffmpeg_mac_intel(bin_dir):
+    """Intel Mac: fetch static ffmpeg/ffprobe builds into core/ffmpeg/bin.
+
+    Homebrew stopped building Intel bottles, so `brew install ffmpeg` now
+    compiles ffmpeg and its dependencies from source (hours on an old i5).
+    evermeet.cx is the Intel static build ffmpeg.org's download page links to.
+    core/config.py picks core/ffmpeg/bin up and prepends it to PATH.
+    """
+    import hashlib
+    os.makedirs(bin_dir, exist_ok=True)
+    for tool, (url, sha256) in FFMPEG_MAC_INTEL.items():
+        dest = os.path.join(bin_dir, tool)
+        if os.path.exists(dest):
+            log(f"Bundled {tool} already installed: {dest}", "OK")
+            continue
+        log(f"Downloading static {tool} for Intel Mac...")
+        tmp_zip = os.path.join(tempfile.gettempdir(), f"stemtube-{tool}.zip")
+        try:
+            with urllib.request.urlopen(url, timeout=120) as r, open(tmp_zip, "wb") as f:
+                shutil.copyfileobj(r, f)
+            with open(tmp_zip, "rb") as f:
+                digest = hashlib.sha256(f.read()).hexdigest()
+            if digest != sha256:
+                raise RuntimeError(f"checksum mismatch ({digest})")
+            with zipfile.ZipFile(tmp_zip) as z:
+                z.extract(tool, bin_dir)
+            os.chmod(dest, 0o755)
+            log(f"{tool} installed: {dest}", "OK")
+        except Exception as e:
+            log(f"{tool} download failed: {e}", "ERROR")
+            log("Get the Intel static builds from https://evermeet.cx/ffmpeg/ and "
+                f"put ffmpeg + ffprobe in {bin_dir}", "WARN")
+        finally:
+            if os.path.exists(tmp_zip):
+                os.remove(tmp_zip)
+
+
 def setup_ffmpeg():
-    """Download and setup FFmpeg for Windows."""
+    """Download and setup FFmpeg (Windows, Intel Mac) or locate the system one."""
     ffmpeg_dir = os.path.join("core", "ffmpeg")
     ffmpeg_exe = os.path.join(ffmpeg_dir, "bin", "ffmpeg.exe")
 
@@ -379,6 +552,9 @@ def setup_ffmpeg():
             if cand and os.path.exists(cand):
                 log(f"System FFmpeg found: {cand}", "OK")
                 return
+        if IS_MAC and not MAC_ARM:
+            _download_ffmpeg_mac_intel(os.path.join(ffmpeg_dir, "bin"))
+            return
         hint = "brew install ffmpeg" if IS_MAC else "sudo apt install ffmpeg"
         log(f"FFmpeg not found — install via: {hint}", "WARN")
         return
@@ -434,13 +610,17 @@ def predownload_models():
     """Pre-download ML models so first run is faster."""
     log("Pre-downloading ML models (this may take several minutes)...")
 
-    # Demucs model
-    log("Downloading Demucs model (htdemucs_6s)...")
-    subprocess.run(
+    # Demucs model. Intel Macs are CPU-only, often with 8 GB of RAM: fetch the
+    # default 4-stem model there rather than the heavier 6-stem one.
+    demucs_model = "htdemucs" if (IS_MAC and not MAC_ARM) else "htdemucs_6s"
+    log(f"Downloading Demucs model ({demucs_model})...")
+    r = subprocess.run(
         [get_python(), "-c",
-         "from demucs.pretrained import get_model; get_model('htdemucs_6s'); print('Demucs model ready')"],
+         f"from demucs.pretrained import get_model; get_model('{demucs_model}'); print('Demucs model ready')"],
         capture_output=True, text=True
     )
+    if r.returncode != 0:
+        log(f"Demucs model download failed: {r.stderr[-300:]}", "WARN")
 
     # faster-whisper model
     log("Downloading faster-whisper model (medium)...")
@@ -473,8 +653,10 @@ def main():
         cuda_version = detect_gpu()
 
     create_venv()
+    pin_intel_mac_stack()
     install_pytorch(cuda_version, cpu_only=args.cpu_only)
     install_dependencies()
+    dedupe_intel_mac_openmp()
     setup_ffmpeg()
     download_chord_library()
 
@@ -486,6 +668,16 @@ def main():
     os.makedirs("core/models", exist_ok=True)
     os.makedirs("logs", exist_ok=True)
     os.makedirs("flask_session", exist_ok=True)
+
+    if FAILED_INSTALLS:
+        print()
+        print("=" * 60)
+        print("  Setup finished WITH ERRORS — the app will not work correctly.")
+        print("=" * 60)
+        for pkgs in FAILED_INSTALLS:
+            log(f"Not installed: {pkgs}", "ERROR")
+        log("Fix the errors above (scroll up), then run this setup again.", "WARN")
+        sys.exit(1)
 
     print()
     print("=" * 60)
