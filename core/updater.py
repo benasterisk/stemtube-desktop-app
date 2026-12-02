@@ -228,6 +228,19 @@ def check_and_apply(force=False):
     # 0. guards — never during a demucs child, never twice, honor the setting
     if "--demucs-separate" in sys.argv:
         return
+    if sys.platform == "darwin":
+        # The manifest is generated from `main`, which does not carry the macOS
+        # variant yet: with no recorded commit a fresh checkout "trusts the
+        # manifest" and would overwrite app.py, launcher.py, core/config.py and
+        # core/stems_extractor.py with their Windows/Linux versions on the very
+        # first launch. macOS runs from a git checkout for now: update with
+        # `git pull`. Remove this guard once manifests include the macOS code.
+        _log("macOS: in-app updater disabled (run-from-source; update with git pull)")
+        if force:
+            _progress("up_to_date",
+                      "Automatic updates are not available on macOS yet — "
+                      "update with: git pull", 100)
+        return
     if not force:
         if os.environ.get(_ENV_SENTINEL) == "1":
             return
