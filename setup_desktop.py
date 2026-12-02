@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """
-StemTube Desktop — Windows Setup Script
-========================================
-Automated setup for Windows 11 desktop deployment.
+StemTube Desktop — Setup Script (Windows / Linux / macOS)
+=========================================================
+Automated setup for desktop deployment.
 Creates venv, installs dependencies, downloads models, configures FFmpeg.
 
 Usage:
@@ -11,9 +11,18 @@ Usage:
     python setup_desktop.py --skip-models # Skip ML model pre-download
 
 Requirements:
-    - Python 3.12+ (python.org installer, NOT Windows Store version)
+    - Python 3.12+ (python.org installer — NOT the Windows Store version,
+      and on macOS NOT the Homebrew python unless python-tk is installed too)
     - Internet connection for downloading dependencies
     - ~4GB disk space (CPU) or ~8GB (GPU with models)
+
+macOS notes:
+    - Intel Macs (incl. Hackintosh): PyTorch dropped Intel-mac wheels after
+      2.2.2, so torch/torchaudio are pinned to 2.2.2 there. Apple Silicon
+      (M1+) gets the latest torch (with MPS support built in).
+    - Xcode Command Line Tools are required (madmom is compiled from source):
+      xcode-select --install
+    - FFmpeg comes from Homebrew: brew install ffmpeg
 """
 
 import os
@@ -60,6 +69,16 @@ ESSENTIAL_PACKAGES = [
 
 PYTORCH_CPU_INDEX = "https://download.pytorch.org/whl/cpu"
 
+IS_MAC = platform.system() == "Darwin"
+# arm64 = Apple Silicon (M1..M4+); x86_64 = Intel Mac / Hackintosh
+MAC_ARM = IS_MAC and platform.machine() == "arm64"
+# Last torch/torchaudio release with macOS x86_64 (Intel) wheels.
+MAC_INTEL_TORCH_PIN = ["torch==2.2.2", "torchaudio==2.2.2"]
+# madmom 0.16.1 from PyPI does not build under PEP 517 (its isolated build
+# env can't see Cython); the git build (0.17.dev0) works — same fix as the
+# Linux AppImage build.
+MADMOM_GIT = "madmom @ git+https://github.com/CPJKU/madmom@main"
+
 # CUDA compatibility matrix (same as setup_dependencies.py)
 CUDA_MATRIX = [
     {"min": (12, 4), "index": "https://download.pytorch.org/whl/cu124", "cudnn": "nvidia-cudnn-cu12"},
@@ -81,6 +100,42 @@ def check_python_version():
         log(f"Python {PYTHON_MIN_VERSION[0]}.{PYTHON_MIN_VERSION[1]}+ required, found {v.major}.{v.minor}", "ERROR")
         sys.exit(1)
     log(f"Python {v.major}.{v.minor}.{v.micro} OK")
+
+
+def check_macos_prereqs():
+    """Check macOS build prerequisites (compiler, ffmpeg, Rosetta trap)."""
+    if not IS_MAC:
+        return
+
+    # Python running under Rosetta on Apple Silicon would pull Intel wheels
+    # (torch 2.2.2, no MPS) — warn loudly.
+    if not MAC_ARM:
+        try:
+            r = subprocess.run(["sysctl", "-in", "sysctl.proc_translated"],
+                               capture_output=True, text=True, timeout=5)
+            if r.stdout.strip() == "1":
+                log("This Python runs under Rosetta on an Apple Silicon Mac!", "WARN")
+                log("Install the arm64 python.org build to get MPS-capable PyTorch.", "WARN")
+        except Exception:
+            pass
+
+    # Xcode Command Line Tools (clang) — required to compile madmom.
+    if not shutil.which("clang"):
+        log("Xcode Command Line Tools not found (clang missing).", "ERROR")
+        log("Run:  xcode-select --install   then re-run this setup.", "WARN")
+        sys.exit(1)
+    log("Xcode Command Line Tools found (clang)", "OK")
+
+    # FFmpeg — PATH plus the two Homebrew prefixes (arm64 / Intel).
+    for cand in (shutil.which("ffmpeg"), "/opt/homebrew/bin/ffmpeg", "/usr/local/bin/ffmpeg"):
+        if cand and os.path.exists(cand):
+            log(f"FFmpeg found: {cand}", "OK")
+            break
+    else:
+        log("FFmpeg not found — install it with:  brew install ffmpeg", "WARN")
+
+    arch = "Apple Silicon (arm64)" if MAC_ARM else "Intel (x86_64)"
+    log(f"macOS detected — {arch}")
 
 
 def detect_gpu():
@@ -159,6 +214,18 @@ def pip_install(packages, extra_args=None):
 
 def install_pytorch(cuda_version=None, cpu_only=False):
     """Install PyTorch with appropriate GPU/CPU support."""
+    if IS_MAC:
+        # macOS wheels live on PyPI (no index-url). No CUDA on macOS.
+        if MAC_ARM:
+            # Apple Silicon: latest torch, MPS support included.
+            log("Installing PyTorch (macOS arm64 — CPU + MPS)...")
+            pip_install(["torch", "torchaudio"])
+        else:
+            # Intel Mac / Hackintosh: last release with x86_64 mac wheels.
+            log("Installing PyTorch 2.2.2 (last release with Intel-mac wheels)...")
+            pip_install(MAC_INTEL_TORCH_PIN)
+        return
+
     if cpu_only or cuda_version is None:
         log("Installing PyTorch (CPU-only)...")
         pip_install(
@@ -243,12 +310,27 @@ def install_dependencies():
     log("Upgrading pip...")
     subprocess.run([get_pip(), "install", "--upgrade", "pip"], capture_output=True)
 
-    log("Installing essential packages...")
-    pip_install(ESSENTIAL_PACKAGES)
+    essentials = list(ESSENTIAL_PACKAGES)
+    if IS_MAC and not MAC_ARM:
+        # ctranslate2 (faster-whisper's engine) dropped Intel-mac wheels in
+        # recent releases; install it best-effort on its own so a failure
+        # doesn't sink the whole essentials batch. Lyrics detection degrades
+        # gracefully when faster-whisper is missing.
+        essentials.remove("faster-whisper")
 
-    # Install demucs separately (needs torch first)
+    log("Installing essential packages...")
+    pip_install(essentials)
+
+    if IS_MAC and not MAC_ARM:
+        log("Installing faster-whisper (best-effort on Intel mac)...")
+        if not pip_install(["faster-whisper"]):
+            log("faster-whisper unavailable on this platform — lyrics detection disabled", "WARN")
+
+    # Install demucs separately (needs torch first).
+    # 4.0.1 is the newest PyPI release; 4.1.0 (git-only) removed
+    # demucs.separate.load_track, still imported by stems_extractor.py.
     log("Installing demucs...")
-    pip_install(["demucs"])
+    pip_install(["demucs==4.0.1"])
 
     # Install Cython + madmom (needs specific numpy)
     log("Installing madmom dependencies...")
@@ -259,6 +341,13 @@ def install_dependencies():
     if platform.system() == "Windows":
         log("Installing madmom (Windows — requires MSVC Build Tools)...")
         _install_madmom_windows()
+    elif IS_MAC:
+        # PyPI madmom 0.16.1 fails under PEP 517 (isolated build env can't
+        # see Cython); build the git version against the numpy/Cython we
+        # just installed — same recipe as the Linux AppImage build.
+        log("Installing madmom (macOS — git build, compiled with clang)...")
+        if not pip_install([MADMOM_GIT], ["--no-build-isolation"]):
+            log("madmom build failed — check that Xcode CLT are installed", "ERROR")
     else:
         pip_install(["madmom"])
 
@@ -283,10 +372,15 @@ def setup_ffmpeg():
 
     if platform.system() != "Windows":
         # On Linux/macOS, ffmpeg is typically installed via package manager
-        if shutil.which("ffmpeg"):
-            log("System FFmpeg found", "OK")
-            return
-        log("FFmpeg not found — install via: sudo apt install ffmpeg", "WARN")
+        candidates = [shutil.which("ffmpeg")]
+        if IS_MAC:
+            candidates += ["/opt/homebrew/bin/ffmpeg", "/usr/local/bin/ffmpeg"]
+        for cand in candidates:
+            if cand and os.path.exists(cand):
+                log(f"System FFmpeg found: {cand}", "OK")
+                return
+        hint = "brew install ffmpeg" if IS_MAC else "sudo apt install ffmpeg"
+        log(f"FFmpeg not found — install via: {hint}", "WARN")
         return
 
     log("Downloading FFmpeg for Windows...")
@@ -371,10 +465,11 @@ def main():
     print()
 
     check_python_version()
+    check_macos_prereqs()
 
-    # GPU detection
+    # GPU detection (CUDA — not applicable on macOS)
     cuda_version = None
-    if not args.cpu_only:
+    if not args.cpu_only and not IS_MAC:
         cuda_version = detect_gpu()
 
     create_venv()

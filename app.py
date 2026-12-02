@@ -55,6 +55,13 @@ def configure_gpu_and_restart():
         return
 
     import platform
+    if platform.system() == 'Darwin':
+        # macOS: no CUDA/cuDNN. Compute runs on CPU (Intel) or MPS (Apple
+        # Silicon, opt-in via STEMTUBE_USE_MPS=1) — nothing to configure.
+        os.environ['_STEMTUBE_GPU_CONFIGURED'] = '1'
+        print("[INIT] macOS: no CUDA — CPU/MPS mode")
+        return
+
     if platform.system() == 'Windows':
         # Windows: CUDA DLLs are found via PATH, no LD_LIBRARY_PATH needed
         os.environ['_STEMTUBE_GPU_CONFIGURED'] = '1'

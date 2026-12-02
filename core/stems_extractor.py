@@ -207,10 +207,9 @@ class StemsExtractor:
         self.failed_extractions: Dict[str, ExtractionItem] = {}
         self.running_processes: Dict[str, subprocess.Popen] = {}  # Track running subprocesses
 
-        # Check if GPU is available
-        self.device = torch.device("cuda" if torch.cuda.is_available() and
-                                  get_setting("use_gpu_for_extraction", True) else "cpu")
-        self.using_gpu = self.device.type == "cuda"
+        # Check if GPU is available (CUDA, or MPS on Apple Silicon — opt-in)
+        self.device = self._pick_device()
+        self.using_gpu = self.device.type in ("cuda", "mps")
 
         # Create models directory if it doesn't exist
         os.makedirs(MODELS_DIR, exist_ok=True)
@@ -230,6 +229,30 @@ class StemsExtractor:
         self.on_extraction_complete: Optional[Callable[[str], None]] = None
         self.on_extraction_error: Optional[Callable[[str, str, str], None]] = None  # extraction_id, error, video_id
         self.on_extraction_start: Optional[Callable[[str], None]] = None
+
+    @staticmethod
+    def _pick_device() -> torch.device:
+        """Pick the compute device for Demucs.
+
+        - CUDA when available and extraction GPU is enabled in settings.
+        - MPS (Apple Silicon M1+) when available AND STEMTUBE_USE_MPS=1:
+          opt-in while Demucs-on-MPS is being validated; a few ops still
+          fall back to CPU (PYTORCH_ENABLE_MPS_FALLBACK is set for that).
+        - CPU otherwise (the default on macOS).
+        """
+        use_gpu = get_setting("use_gpu_for_extraction", True)
+        if torch.cuda.is_available() and use_gpu:
+            return torch.device("cuda")
+        mps_backend = getattr(torch.backends, "mps", None)
+        if (use_gpu
+                and os.environ.get("STEMTUBE_USE_MPS") == "1"
+                and mps_backend is not None
+                and mps_backend.is_available()):
+            # Inherited by the demucs subprocess (env = os.environ.copy()).
+            os.environ.setdefault("PYTORCH_ENABLE_MPS_FALLBACK", "1")
+            print("[EXTRACTION] Using Apple MPS device (STEMTUBE_USE_MPS=1)")
+            return torch.device("mps")
+        return torch.device("cpu")
 
     def _analyze_audio_content(self, audio_path: str, threshold_db: float = -40.0, min_duration_ratio: float = 0.05) -> bool:
         """
@@ -812,9 +835,9 @@ class StemsExtractor:
                             '-o', temp_dir
                         ]
 
-                    # Add device (GPU or CPU)
-                    if self.device.type == 'cuda':
-                        cmd.extend(['-d', 'cuda'])
+                    # Add device (CUDA, MPS on Apple Silicon, or CPU)
+                    if self.device.type in ('cuda', 'mps'):
+                        cmd.extend(['-d', self.device.type])
                     else:
                         cmd.extend(['-d', 'cpu'])
 
@@ -1507,11 +1530,18 @@ class StemsExtractor:
         Args:
             use_gpu: Whether to use GPU.
         """
-        # Only update if there's a change and GPU is available
-        if use_gpu != self.using_gpu and torch.cuda.is_available():
+        # Only update if there's a change and an accelerator is available
+        mps_backend = getattr(torch.backends, "mps", None)
+        has_accel = torch.cuda.is_available() or (
+            os.environ.get("STEMTUBE_USE_MPS") == "1"
+            and mps_backend is not None and mps_backend.is_available())
+        if use_gpu != self.using_gpu and has_accel:
             self.using_gpu = use_gpu
-            self.device = torch.device("cuda" if use_gpu else "cpu")
-            
+            if not use_gpu:
+                self.device = torch.device("cpu")
+            else:
+                self.device = torch.device("cuda" if torch.cuda.is_available() else "mps")
+
             # Clear model cache to reload models on the new device
             self.models.clear()
 

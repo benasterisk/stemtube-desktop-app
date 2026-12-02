@@ -100,10 +100,12 @@ def _open_in_browser(url):
             return True
     except Exception as e:
         print(f"[LAUNCHER] webbrowser.open failed ({e}).")
-    # xdg-open fallback (some minimal Linux setups have no BROWSER env)
+    # Platform opener fallback: 'open' on macOS, 'xdg-open' on Linux
+    # (some minimal Linux setups have no BROWSER env)
     try:
         import subprocess
-        subprocess.Popen(['xdg-open', url],
+        opener = 'open' if sys.platform == 'darwin' else 'xdg-open'
+        subprocess.Popen([opener, url],
                          stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         return True
     except Exception:

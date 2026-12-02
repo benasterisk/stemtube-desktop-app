@@ -71,6 +71,31 @@ source venv/bin/activate      # venv\Scripts\activate on Windows
 python launcher.py
 ```
 
+## macOS variant (unpackaged — validation phase)
+
+Run-from-source only for now, strictly the same flow as Windows/Linux
+(`python setup_desktop.py` → `python launcher.py`, or the double-click
+`StemTube Desktop.command`). Packaging (.app/DMG) comes after validation.
+See `docs/MACOS.md`. Platform facts baked into the code:
+
+- **Intel mac (incl. Hackintosh): torch/torchaudio pinned to 2.2.2** — the
+  last release with macOS x86_64 wheels (`setup_desktop.py`). Apple Silicon
+  gets the latest torch (MPS included).
+- **madmom**: PyPI 0.16.1 doesn't build under PEP 517 on macOS either → git
+  build with `--no-build-isolation` (same recipe as the Linux AppImage).
+  Requires Xcode CLT (clang); setup checks for it.
+- **ffmpeg from Homebrew**: `core/config.py` resolves `/opt/homebrew/bin`
+  (arm64) and `/usr/local/bin` (Intel) explicitly, because Finder-launched
+  apps don't have the brew prefixes in PATH.
+- **Device**: CPU by default everywhere on macOS. MPS (M1+) is opt-in via
+  `STEMTUBE_USE_MPS=1` (`core/stems_extractor.py: _pick_device`), with
+  `PYTORCH_ENABLE_MPS_FALLBACK=1` set automatically; flip the default only
+  after validation on real Apple Silicon hardware. MSST stays CUDA-only.
+- **faster-whisper** is best-effort on Intel mac (ctranslate2 dropped
+  x86_64-mac wheels); lyrics detection degrades gracefully when missing.
+- `app.py: configure_gpu_and_restart()` short-circuits on Darwin (no
+  cuDNN/LD_LIBRARY_PATH logic, no re-exec).
+
 ## Linux distribution (AppImage)
 
 Mirrors the Windows model. What the user installs depends on the distro

@@ -105,6 +105,18 @@ for _bundled in (RESOURCES_DIR, FFMPEG_DIR):
 if platform.system() == "Windows":
     FFMPEG_EXECUTABLE = os.path.join(FFMPEG_DIR, "bin", "ffmpeg.exe")
     FFPROBE_EXECUTABLE = os.path.join(FFMPEG_DIR, "bin", "ffprobe.exe")
+elif platform.system() == "Darwin":
+    # Homebrew installs to /opt/homebrew (Apple Silicon) or /usr/local (Intel),
+    # which are NOT in PATH when the app is launched from Finder/Dock.
+    def _mac_tool(name):
+        for cand in (shutil.which(name),
+                     f"/opt/homebrew/bin/{name}",
+                     f"/usr/local/bin/{name}"):
+            if cand and os.path.exists(cand):
+                return cand
+        return name  # last resort: rely on PATH at call time
+    FFMPEG_EXECUTABLE = _mac_tool("ffmpeg")
+    FFPROBE_EXECUTABLE = _mac_tool("ffprobe")
 else:
     FFMPEG_EXECUTABLE = "ffmpeg"
     FFPROBE_EXECUTABLE = "ffprobe"
