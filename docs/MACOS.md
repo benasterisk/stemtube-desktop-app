@@ -92,9 +92,9 @@ to quit cleanly.
   3 min 32 s in all. MIDI tracks ~22 s on demand.
   `htdemucs_6s` (6 stems) also works on 8 GB: 2 min 48 s for the same song.
 - **Anything else eating a core shows immediately**: the first measurements
-  here were 4 min 15 s for the same separation, with playback clicks in the
-  mixer, because an external APFS hard disk kept the system daemon `apfsd`
-  at 90 % of a core. Ejecting the disk fixed both.
+  here were 4 min 15 s for the same separation, because an external APFS
+  hard disk kept the system daemon `apfsd` at 90 % of a core. Ejecting the
+  disk brought it back to 2 min 26 s.
 - **The extraction dialog still preselects `htdemucs_6s`** (the shipped
   `core/config.json` default): pick `htdemucs` in the dialog, or set the
   default model in the settings panel once.
@@ -128,19 +128,94 @@ to quit cleanly.
 
 ## Browser and audio notes
 
-- The UI opens in the default browser — **Safari** on most Macs. The mixer
-  is the same Web Audio engine as everywhere else (`static/js/poc/audio.js`,
-  one SoundTouch AudioWorklet per stem, always in the chain so tempo/pitch
-  changes apply live — do not make it conditional, see StemTube_R2
-  `fdb3191`).
-- **Playback clicks seen during validation (Intel Hackintosh, Safari 27)**
-  had two machine-side causes, none in the engine: the output device was
-  set to 96 kHz (an `AudioContext` follows the device rate, so twice the
-  work per buffer — the same engine is clean on iOS, whose hardware runs at
-  48 kHz), and `apfsd` was burning a core (see above). Set the output to
-  48 kHz in *Audio MIDI Setup*, then quit and reopen Safari (a context keeps
-  the rate it was created with). Final listening confirmation on a clean
-  test file was still pending when this was written.
+The UI opens in the default browser — **Safari** on most Macs. The mixer is
+the same Web Audio engine as everywhere else (`static/js/poc/audio.js`, one
+SoundTouch AudioWorklet per stem, always in the chain so tempo/pitch changes
+apply live — do not make it conditional, see StemTube_R2 `fdb3191`).
+
+### Safari: clicks and a flutter in the mixer (fixed)
+
+Symptom on the validation Mac (Safari 27, also reproduced on a StemTube_R2
+server opened from that Safari): playback clicks and "quavers" about 11 times
+a second; the plain MP3 of the same song plays clean; Chrome on the same Mac
+is clean.
+
+Cause, measured (not guessed):
+
+- SoundTouch works in bursts: nothing for ~35 render quanta, then one whole
+  WSOLA sequence in a single quantum. Nodes started together all hit that
+  quantum together: N sequences to compute at once, every 94 ms.
+- WebKit renders with a hard 128-frame deadline (2.7 ms at 48 kHz, 1.3 ms at
+  96 kHz). Chromium renders 256 frames or more per callback.
+- WebKit's speed on this worklet code is erratic: 0.2 ms per sequence when
+  its JIT has optimised it, 0.8–0.9 ms when it has not — for the same code,
+  from one page load to the next. At 0.8 ms, 4 stems already miss the
+  deadline at every sequence.
+- Slowed down, it got much worse: the SoundTouch FIFOs moved their whole
+  content at every put and reallocated at the exact size every time the
+  content grew — and at tempo < 1 the output FIFO holds a backlog that grows
+  for as long as the song plays.
+
+Fix (`static/wasm/soundtouch-worklet.js`, opt-in through
+`processorOptions.cushionQuanta`, which `audio.js` sets to 16 on WebKit and
+0 elsewhere):
+
+- only one node computes its sequence per quantum; the others wait a few
+  quanta on a small output cushion. Every node starts emitting 16 quanta
+  later (43 ms at 48 kHz) — the same for all stems and the metronome, so
+  they stay sample-aligned;
+- FIFO buffers of those nodes move only when it is cheap and grow by half;
+- the SoundTouch maths are untouched: same samples, in the same order.
+  With the option at 0 (Chrome, Edge, Firefox, WebView2) the code path is
+  the original one, bit for bit.
+
+Measured in a WebKit host on the validation Mac, real mixer, 9 tracks
+(4 stems + 4 MIDI lanes + metronome), audio lost over 10–12 s of playback:
+
+| Playback | Before | After |
+|----------|--------|-------|
+| normal tempo | 564 ms | under 10 ms |
+| tempo 0.8 | 1170 ms | 6–33 ms |
+| tempo 0.8, pitch +2 | 1701 ms | 14–19 ms |
+| tempo 1.2 | 469 ms | 1–10 ms |
+
+(Lost audio = how far the audio clock fell behind the wall clock; a few
+milliseconds is the noise of that measurement. Without any SoundTouch node
+the same page loses nothing.)
+
+`tests/soundtouch_worklet_test.js` proves the equivalence without a browser
+(same samples, nodes aligned, one sequence per quantum, live tempo/pitch
+changes included); run it after any change to the worklet:
+
+```bash
+/System/Library/Frameworks/JavaScriptCore.framework/Versions/A/Helpers/jsc \
+    tests/soundtouch_worklet_test.js -- static/wasm/soundtouch-worklet.js
+```
+
+Still to confirm by ear in Safari itself: the measurements above were taken
+in a WKWebView host (the same engine), not in the Safari application.
+
+What it costs on WebKit: sound starts 43 ms later after Play or a seek, and
+the playhead leads the sound by that much more than on other browsers.
+
+### Things on the machine that make any Web Audio page worse
+
+- **Output device at 96 kHz**: an `AudioContext` follows the device rate, so
+  every deadline is twice as short. 48 kHz in *Audio MIDI Setup* is enough
+  (the stems are 44.1 kHz MP3s); quit and reopen Safari afterwards, a
+  context keeps the rate it was created with. Do not force another rate
+  from the page: with a context rate different from the device, WebKit
+  resamples and renders irregularly (measured).
+- **A system daemon burning a core**: `apfsd` at 90 % because of an external
+  APFS disk, then `bluetoothd` at 97 %, were both seen during validation.
+  Check *Activity Monitor* before blaming the app.
+
+### Known limit of the tempo design (all browsers)
+
+Slowed down, the source keeps feeding SoundTouch at normal speed while the
+output is consumed slower: the unplayed audio accumulates in the node's
+output FIFO for as long as playback (or an A/B loop) goes on. Memory grows
+with the time spent slowed down; a seek or a stop/play empties it.
 
 ## Known limitations (this phase)
 

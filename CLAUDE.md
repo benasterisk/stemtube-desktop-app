@@ -135,6 +135,35 @@ See `docs/MACOS.md`. Platform facts baked into the code:
   `av.open(metadata_errors=...)`, which faster-whisper <= 1.2.1 still passes
   (`TypeError` on every transcription). Setup pins `av<19`; drop the pin when
   faster-whisper catches up.
+- **Safari (WebKit) and the SoundTouch worklet.** WebKit renders with a hard
+  128-frame deadline and runs this worklet code 0.2 to 0.9 ms per WSOLA
+  sequence depending on whether its JIT optimised it (it varies from one page
+  load to the next). Every stem's node used to compute its sequence in the
+  SAME quantum (they start together): clicks and a ~11 Hz flutter in Safari,
+  nothing in Chrome (256+ frames per callback). `static/wasm/
+  soundtouch-worklet.js` now has an opt-in `processorOptions.cushionQuanta`
+  ("Burst scheduling" comment): one sequence per quantum, every node emitting
+  the same N quanta later, amortised FIFO growth. `audio.js:
+  _stCushionQuanta()` passes 16 on WebKit and 0 elsewhere (0 = the original
+  code path, bit for bit). Rules: never make the SoundTouch node conditional
+  (R2 `fdb3191`); never touch the worklet without running
+  `tests/soundtouch_worklet_test.js` (jsc or node, no browser); a quantum
+  budget problem cannot be seen in Chrome - test in WebKit.
+- **Testing WebKit without Safari's UI**: Safari cannot be scripted without
+  the user (no click, no automation by default), and a page that creates a
+  second `AudioContext` outside a click hangs forever on `resume()`. A
+  30-line WKWebView host compiled with `swiftc` (`mediaTypesRequiringUser
+  ActionForPlayback = []`, non-persistent data store, a `WKUserScript` to
+  drive the page) runs the real mixer unattended and silently (master gain
+  ~0): compare `performance.now()` with `ctx.currentTime` (lost audio = clock
+  drift) and timestamp a pass-through AudioWorklet's `process()` calls (late
+  renders). Timing varies with machine load: always measure before AND after
+  in the same session.
+- **Slowed-down playback buffers the song inside the worklet**: source at
+  normal rate into SoundTouch at tempo < 1 means the output FIFO grows for as
+  long as playback or an A/B loop lasts (design of the hybrid tempo, all
+  browsers). The original FIFO reallocated and copied that backlog at every
+  sequence; the amortised mode does not, but the memory is still held.
 - **madmom's `--no-build-isolation` build needs setuptools in the venv** —
   Python 3.12 venvs don't ship it (`No module named 'setuptools'`). Setup
   installs setuptools + wheel first.
