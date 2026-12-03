@@ -83,6 +83,22 @@ class AudioEngine {
     }
   }
 
+  // Output cushion asked from every SoundTouch node (see "Burst scheduling" in
+  // static/wasm/soundtouch-worklet.js). WebKit - Safari on macOS, every browser on
+  // iOS - renders with a hard 128-frame deadline: N stems all computing their
+  // SoundTouch sequence in the same quantum miss it, and playback clicks and
+  // flutters about 11 times a second. 16 quanta (43 ms at 48 kHz, the same for
+  // every stem and the metronome) let the nodes take turns, one per quantum, for up
+  // to 17 tracks. Other engines render bigger blocks and keep 0 = unchanged.
+  _stCushionQuanta(){
+    if(this._stCushion === undefined){
+      const ua = (typeof navigator !== "undefined" && navigator.userAgent) || "";
+      const webkit = /AppleWebKit/.test(ua) && !/Chrome|Chromium|Edg\/|OPR\/|Electron/.test(ua);
+      this._stCushion = webkit ? 16 : 0;
+    }
+    return this._stCushion;
+  }
+
   // Try to start a suspended context, but never wait for it. Chromium keeps resume()
   // pending until the user has clicked or typed in the page (autoplay policy): a page
   // reload, or the song reopened at startup, would otherwise wait forever and no stem
@@ -495,7 +511,8 @@ class AudioEngine {
 
     if(this.workletLoaded){
       try{
-        const st=new AudioWorkletNode(this.ctx, "soundtouch-processor");
+        const st=new AudioWorkletNode(this.ctx, "soundtouch-processor",
+          { processorOptions: { cushionQuanta: this._stCushionQuanta() } });
         st.parameters.get("tempo").value = this.soundTouchTempo;
         st.parameters.get("pitch").value = this._stPitchFor(s.name);
         st.parameters.get("rate").value  = 1.0;
