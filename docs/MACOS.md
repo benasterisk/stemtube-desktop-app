@@ -192,8 +192,9 @@ changes included); run it after any change to the worklet:
     tests/soundtouch_worklet_test.js -- static/wasm/soundtouch-worklet.js
 ```
 
-Still to confirm by ear in Safari itself: the measurements above were taken
-in a WKWebView host (the same engine), not in the Safari application.
+The measurements above were taken in a WKWebView host (the same engine);
+the result was then confirmed by ear in Safari 27 on the validation Mac
+(2026-12-03): clicks and flutter gone.
 
 What it costs on WebKit: sound starts 43 ms later after Play or a seek, and
 the playhead leads the sound by that much more than on other browsers.
