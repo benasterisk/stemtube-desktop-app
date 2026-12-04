@@ -20,6 +20,14 @@ Design constraints (see SPEC_AUTO_UPDATER_StemTube.md):
   * Never runs during a demucs sub-process invocation, and never twice per
     process (env sentinel), mirroring the existing GPU-restart guard.
 
+macOS (packaged app, see macos-installer/): same mechanism, its own manifest
+(update/manifest-macos.json). The engine the app downloads carries a stamp,
+<engine>/stemtube-engine.json, beside the code tree <engine>/app/: it names the
+commit the engine was built from, which is the starting point of the first
+update. There the state file lives in the engine folder, not in USER_DATA_DIR:
+when the app replaces the whole engine, the recorded commit goes with it. A
+macOS git checkout has no stamp and is never patched (update with git pull).
+
 This module has NO third-party dependencies (stdlib only) so it can run before
 the app's environment is fully set up.
 """
@@ -46,6 +54,16 @@ _MANIFEST_URLS = {
     "friend":   "https://raw.githubusercontent.com/benasterisk/stemtube-desktop-friend/main/update/manifest.json",
 }
 
+# macOS has its own manifest: its code lives on the macos-variant branch and its
+# engine is a different build. When that branch lands on main, publish one last
+# manifest here whose core/updater.py points at the new location.
+_MACOS_MANIFEST_URLS = {
+    "standard": "https://raw.githubusercontent.com/benasterisk/stemtube-desktop-app/macos-variant/update/manifest-macos.json",
+}
+
+# Testing only: read the manifest from another address (a local server).
+_MANIFEST_URL_ENV = "STEMTUBE_UPDATE_MANIFEST_URL"
+
 _ENV_SENTINEL = "_STEMTUBE_UPDATE_DONE"
 _HTTP_TIMEOUT = 15
 _DAILY_SECONDS = 24 * 60 * 60
@@ -70,8 +88,42 @@ def _edition():
         return "standard"
 
 
+def _engine_info():
+    """macOS packaged engine: the stamp its build left beside the code tree.
+
+    <engine>/stemtube-engine.json, with <engine>/app/ the backend root (see
+    macos-installer/build-engine.sh). Returns the dict (commit, commit_time,
+    generation…) or None: a git checkout, Windows and Linux have no stamp.
+    """
+    if sys.platform != "darwin":
+        return None
+    try:
+        path = os.path.join(os.path.dirname(_backend_root()), "stemtube-engine.json")
+        with open(path, "r", encoding="utf-8") as f:
+            info = json.load(f)
+        return info if isinstance(info, dict) and info.get("commit") else None
+    except Exception:
+        return None
+
+
+def _manifest_url(edition):
+    override = os.environ.get(_MANIFEST_URL_ENV)
+    if override:
+        return override
+    if sys.platform == "darwin":
+        return _MACOS_MANIFEST_URLS.get(edition)
+    return _MANIFEST_URLS.get(edition)
+
+
 def _state_path():
-    """USER_DATA_DIR/updater_state.json — where the applied commit + last-check live."""
+    """Where the applied commit + last-check live.
+
+    USER_DATA_DIR/updater_state.json — except in a macOS packaged engine, where
+    it sits in the engine folder: the state describes that engine's code tree
+    and must disappear with it when the app installs another engine.
+    """
+    if _engine_info() is not None:
+        return os.path.join(os.path.dirname(_backend_root()), "updater_state.json")
     try:
         from core.config import USER_DATA_DIR
         base = USER_DATA_DIR
@@ -112,6 +164,9 @@ def _local_commit(state):
         return state["applied_commit"]
     if state.get("base_commit"):
         return state["base_commit"]
+    engine = _engine_info()
+    if engine:
+        return engine["commit"]  # macOS: the commit the engine was built from
     return None
 
 
@@ -198,7 +253,8 @@ def get_status():
         "installed_commit": _local_commit(state),
         "last_check_ts": last or None,
         "auto_check": True,
-        "platform": "windows" if os.name == "nt" else "linux",
+        "platform": ("windows" if os.name == "nt"
+                     else "macos" if sys.platform == "darwin" else "linux"),
     }
     try:
         from core.config import get_setting
@@ -228,18 +284,16 @@ def check_and_apply(force=False):
     # 0. guards — never during a demucs child, never twice, honor the setting
     if "--demucs-separate" in sys.argv:
         return
-    if sys.platform == "darwin":
-        # The manifest is generated from `main`, which does not carry the macOS
-        # variant yet: with no recorded commit a fresh checkout "trusts the
-        # manifest" and would overwrite app.py, launcher.py, core/config.py and
-        # core/stems_extractor.py with their Windows/Linux versions on the very
-        # first launch. macOS runs from a git checkout for now: update with
-        # `git pull`. Remove this guard once manifests include the macOS code.
-        _log("macOS: in-app updater disabled (run-from-source; update with git pull)")
+    if sys.platform == "darwin" and _engine_info() is None:
+        # A macOS git checkout (setup_desktop.py + launcher.py) is the
+        # developer's working tree: with no recorded commit it would "trust the
+        # manifest" and have its files overwritten at the first launch. Only
+        # the packaged engine, which knows the commit it was built from, is
+        # patched. A checkout is updated with `git pull`.
+        _log("macOS: running from a git checkout — in-app updater off (update with git pull)")
         if force:
             _progress("up_to_date",
-                      "Automatic updates are not available on macOS yet — "
-                      "update with: git pull", 100)
+                      "This copy runs from source — update it with: git pull", 100)
         return
     if not force:
         if os.environ.get(_ENV_SENTINEL) == "1":
@@ -286,7 +340,7 @@ def check_and_apply(force=False):
 
 def _run(state, now):
     edition = _edition()
-    url = _MANIFEST_URLS.get(edition)
+    url = _manifest_url(edition)
     if not url:
         _log(f"no manifest URL for edition '{edition}', skipping")
         return
@@ -328,6 +382,22 @@ def _run(state, now):
     if local == target:
         _progress("up_to_date", "StemTube is up to date.", 100)
         return  # already up to date
+
+    # macOS: an engine built from a commit at least as recent as the manifest's
+    # target has nothing to take from it — the manifest simply was not
+    # regenerated since that engine was published. Without this, such an engine
+    # (its commit is in no base list yet) was told to reinstall.
+    engine = _engine_info()
+    if engine and not state.get("applied_commit"):
+        try:
+            built_from = int(engine.get("commit_time") or 0)
+            published = int(manifest.get("target_time") or 0)
+        except (TypeError, ValueError):
+            built_from = published = 0
+        if published and built_from >= published:
+            _log(f"engine {local} is at least as recent as the manifest target {target}")
+            _progress("up_to_date", "StemTube is up to date.", 100)
+            return
 
     # A partial patch is only safe if we recognise where the install stands.
     # First-run installs have no recorded commit: accept and trust the manifest
@@ -504,6 +574,13 @@ def restart_now():
             _log(f"restart failed ({e}); the update will take effect on next launch")
         return
     try:
+        # exec replaces the process without flushing Python's buffers: what the
+        # updater printed so far would vanish from the log.
+        for stream in (sys.stdout, sys.stderr):
+            try:
+                stream.flush()
+            except Exception:
+                pass
         os.execv(sys.executable, [sys.executable] + sys.argv)
     except Exception as e:
         _log(f"restart failed ({e}); the update will take effect on next launch")

@@ -7,10 +7,19 @@ Run it from inside the repo working tree.
 
     python tools/gen_manifest.py <base_commit> <target_commit> [--out update/manifest.json]
 
+macOS has its own manifest (its engine is built from the macos-variant branch;
+<base_commit> is the commit of the oldest engine still in use, see
+macos-installer/README.md):
+
+    python tools/gen_manifest.py <engine_commit> HEAD \
+        --out update/manifest-macos.json --keep-also-from
+
 What it produces (see core/updater.py for the consuming contract):
   - edition            : read from edition.py at the target commit
   - min_engine_version : the updater-engine contract version this manifest needs
   - base_commit/target_commit
+  - target_time        : commit date of the target (unix time); lets a macOS
+                         engine built after it know it is not behind
   - files[]            : name-status diff (A/M/D/R), each with the RAW-BYTES
                          sha256 (git show <target>:<path> | sha256, NOT the git
                          blob id) and a raw.githubusercontent URL keyed by the
@@ -42,7 +51,8 @@ MIN_ENGINE_VERSION = 1
 # Paths that must NEVER be hot-patched (build-only, native, or the AppImage/Tauri
 # shell). A change to any of these means a full release, not an update.
 EXCLUDE_PREFIXES = (
-    ".github/", "src-tauri/", "linux-installer/", "external/BTC-ISMIR19/assets",
+    ".github/", "src-tauri/", "linux-installer/", "macos-installer/",
+    "external/BTC-ISMIR19/assets",
     "dist/", "build/", "tools/", "update/",
 )
 EXCLUDE_EXACT = (
@@ -56,7 +66,8 @@ EXCLUDE_EXACT = (
 # would cost testers bandwidth and muddy the update diff for no effect.
 # .bat: developer launchers. They must never reach an installed app, and their
 # names contain spaces, which also produced an unusable raw URL.
-EXCLUDE_SUFFIXES = (".md", ".txt", ".gitignore", ".gitattributes", ".bat")
+# .command: the macOS developer launcher, same reasons.
+EXCLUDE_SUFFIXES = (".md", ".txt", ".gitignore", ".gitattributes", ".bat", ".command")
 
 # A touched file forces a restart if it is executable-imported code.
 RESTART_PREFIXES = ("core/", "routes/", "external/", "templates/")
@@ -69,6 +80,12 @@ def git(*args):
 
 def git_bytes(*args):
     return subprocess.check_output(["git", *args])
+
+
+def is_ancestor(older, newer):
+    """True when commit `older` is `newer` or one of its ancestors."""
+    return subprocess.run(["git", "merge-base", "--is-ancestor", older, newer],
+                          capture_output=True).returncode == 0
 
 
 def repo_raw_base(edition):
@@ -135,6 +152,15 @@ def main():
              "target of a manifest already published. Repeatable. Without it, "
              "installs that took the previous update are stranded: their "
              "recorded commit is that previous target, not this base.")
+    ap.add_argument(
+        "--keep-also-from", action="store_true",
+        help="Also accept every starting point of the manifest being replaced "
+             "(the --out file as it is now): its base, its also_from list and "
+             "its target. Saves repeating --also-from for each earlier update.")
+    ap.add_argument(
+        "--raw-base", default=None, metavar="URL",
+        help="Download files from URL/<commit>/<path> instead of "
+             "raw.githubusercontent.com (testing against a local server).")
     args = ap.parse_args()
 
     base = git("rev-parse", "--short=7", args.base_commit)
@@ -144,8 +170,25 @@ def main():
         h = git("rev-parse", "--short=7", extra)
         if h != base and h not in also_from:
             also_from.append(h)
+    if args.keep_also_from:
+        try:
+            with open(args.out, "r", encoding="utf-8") as f:
+                previous = json.load(f)
+        except (OSError, ValueError):
+            previous = {}
+        for h in ([previous.get("base_commit")] + list(previous.get("also_from") or [])
+                  + [previous.get("target_commit")]):
+            if not h or h == base or h == target or h in also_from:
+                continue
+            # Only a commit BETWEEN this base and this target is a safe starting
+            # point: the files listed are the base..target diff, which covers
+            # everything such an install is missing. An older commit is not.
+            if is_ancestor(args.base_commit, h) and is_ancestor(h, args.target_commit):
+                also_from.append(h)
+            else:
+                print(f"  not carried over (not between base and target): {h}")
     edition = edition_at(args.target_commit)
-    raw_base = repo_raw_base(edition)
+    raw_base = (args.raw_base or repo_raw_base(edition)).rstrip("/")
 
     # name-status diff: e.g. "M\tstatic/js/poc/audio.js"
     diff = git("diff", "--name-status", args.base_commit, args.target_commit)
@@ -179,6 +222,7 @@ def main():
         "base_commit": base,
         "also_from": also_from,
         "target_commit": target,
+        "target_time": int(git("show", "-s", "--format=%ct", args.target_commit)),
         "restart_required": bool(any_restart or added_deps),
         "files": files,
         "pip_installs": added_deps,
