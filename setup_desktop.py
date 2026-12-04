@@ -53,6 +53,23 @@ FFMPEG_MAC_INTEL = {
                 "fe81b028c213d6387a5c6b315692b3ceddcd31eb6dae55bbcae257a862573918"),
 }
 
+# Static Apple Silicon builds (pinned + checksummed), only used for the
+# self-contained engine (--bundle-ffmpeg): a Homebrew ffmpeg is dynamically
+# linked to libraries that would not exist on the user's Mac.
+FFMPEG_MAC_ARM = {
+    "ffmpeg": ("https://ffmpeg.martin-riedl.de/download/macos/arm64/1795207104_9.1/ffmpeg.zip",
+               "1f66e9a690a7f1c9e60b012379f8869c11818d1797f45b21dbb2f2564ba61ae1"),
+    "ffprobe": ("https://ffmpeg.martin-riedl.de/download/macos/arm64/1795207104_9.1/ffprobe.zip",
+                "6ef2df5f575042923a28537ab37adf936f28bf3e7b85de23a1447ed447ec1dbd"),
+}
+
+# Engine mode (macos-installer/build-engine.sh): --no-venv installs into the
+# interpreter running this script (a relocatable python-build-standalone)
+# instead of ./venv; --bundle-ffmpeg always fetches the static ffmpeg into
+# core/ffmpeg/bin, whatever ffmpeg the build machine has.
+TARGET_PYTHON = None
+BUNDLE_FFMPEG = False
+
 ESSENTIAL_PACKAGES = [
     "flask",
     "flask-login",
@@ -88,6 +105,12 @@ IS_MAC = platform.system() == "Darwin"
 MAC_ARM = IS_MAC and platform.machine() == "arm64"
 # Last torch/torchaudio release with macOS x86_64 (Intel) wheels.
 MAC_INTEL_TORCH_PIN = ["torch==2.2.2", "torchaudio==2.2.2"]
+# Apple Silicon: same pin as the Linux engine (.github/workflows/
+# build-appimage.yml). From torch 2.8 on, torchaudio.load()/save() go through
+# torchcodec, which needs FFmpeg *shared* libraries: Demucs then fails at
+# load_track ("TorchCodec is required"). 2.7.0 still reads and writes audio
+# through soundfile, has arm64 wheels and supports MPS.
+MAC_ARM_TORCH_PIN = ["torch==2.7.0", "torchaudio==2.7.0"]
 # torch 2.2.2 is built against NumPy 1.x: NumPy 2 breaks torch <-> numpy.
 MAC_INTEL_NUMPY_PIN = "numpy==1.26.4"
 # Projects are dropping macOS x86_64 wheels one by one (llvmlite after 0.45,
@@ -242,6 +265,9 @@ def get_cuda_config(cuda_version):
 
 def create_venv():
     """Create Python virtual environment."""
+    if TARGET_PYTHON:
+        log(f"Engine mode: installing into {TARGET_PYTHON} (no venv)")
+        return
     if os.path.exists(VENV_DIR):
         log(f"Virtual environment '{VENV_DIR}' already exists — reusing")
         return
@@ -259,10 +285,33 @@ def get_pip():
 
 
 def get_python():
-    """Get the python executable path in the venv."""
+    """Get the python executable path in the venv (or the --no-venv target)."""
+    if TARGET_PYTHON:
+        return TARGET_PYTHON
     if platform.system() == "Windows":
         return os.path.join(VENV_DIR, "Scripts", "python.exe")
     return os.path.join(VENV_DIR, "bin", "python")
+
+
+def pip_cmd():
+    """The pip command line prefix for the environment being filled.
+
+    `python -m pip` in engine mode: the pip *script* of a relocatable Python
+    carries the absolute path of the folder it was unpacked in.
+    """
+    if TARGET_PYTHON:
+        return [TARGET_PYTHON, "-m", "pip"]
+    return [get_pip()]
+
+
+def site_packages_dir():
+    """Absolute site-packages path of the environment being filled, or None."""
+    if TARGET_PYTHON:
+        import sysconfig
+        return sysconfig.get_paths()["purelib"]
+    import glob
+    site = glob.glob(os.path.join(VENV_DIR, "lib", "python3.*", "site-packages"))
+    return os.path.abspath(site[0]) if site else None
 
 
 def pip_install(packages, extra_args=None, optional=False, wheels_only=True):
@@ -275,7 +324,7 @@ def pip_install(packages, extra_args=None, optional=False, wheels_only=True):
     extra = list(extra_args or [])
     if wheels_only and IS_MAC and not MAC_ARM:
         extra += INTEL_MAC_WHEELS_ONLY
-    cmd = [get_pip(), "install"] + extra + packages
+    cmd = pip_cmd() + ["install"] + extra + packages
     log(f"Installing: {', '.join(packages)}")
     result = subprocess.run(cmd, capture_output=True, text=True)
     if result.returncode != 0:
@@ -299,10 +348,16 @@ def pin_intel_mac_stack():
     """
     if not IS_MAC or MAC_ARM:
         return
-    path = os.path.abspath(os.path.join(VENV_DIR, "intel-mac-constraints.txt"))
+    # Engine mode: beside the interpreter, where the engine's run.sh looks for
+    # it (sys.prefix moves with the engine, the file name does not).
+    base = sys.prefix if TARGET_PYTHON else VENV_DIR
+    path = os.path.abspath(os.path.join(base, "intel-mac-constraints.txt"))
     with open(path, "w") as f:
         f.write("\n".join(MAC_INTEL_TORCH_PIN + [MAC_INTEL_NUMPY_PIN]) + "\n")
-    os.environ["PIP_CONSTRAINT"] = path
+    # As a file:// URL: pip splits PIP_CONSTRAINT on whitespace, so a plain
+    # path with a space in it ("~/My Projects/...") is read as two files.
+    import pathlib
+    os.environ["PIP_CONSTRAINT"] = pathlib.Path(path).as_uri()
     log(f"Intel Mac: pip constrained to {', '.join(MAC_INTEL_TORCH_PIN + [MAC_INTEL_NUMPY_PIN])}")
 
 
@@ -320,11 +375,9 @@ def dedupe_intel_mac_openmp():
     """
     if not IS_MAC or MAC_ARM:
         return
-    import glob
-    site = glob.glob(os.path.join(VENV_DIR, "lib", "python3.*", "site-packages"))
+    site = site_packages_dir()
     if not site:
         return
-    site = os.path.abspath(site[0])
     canonical = os.path.join(site, "torch", "lib", "libiomp5.dylib")
     if not os.path.isfile(canonical):
         return
@@ -349,9 +402,9 @@ def install_pytorch(cuda_version=None, cpu_only=False):
     if IS_MAC:
         # macOS wheels live on PyPI (no index-url). No CUDA on macOS.
         if MAC_ARM:
-            # Apple Silicon: latest torch, MPS support included.
-            log("Installing PyTorch (macOS arm64 — CPU + MPS)...")
-            pip_install(["torch", "torchaudio"])
+            # Apple Silicon: MPS support included; pinned, see MAC_ARM_TORCH_PIN.
+            log("Installing PyTorch 2.7.0 (macOS arm64 — CPU + MPS)...")
+            pip_install(MAC_ARM_TORCH_PIN)
         else:
             # Intel Mac / Hackintosh: last release with x86_64 mac wheels.
             log("Installing PyTorch 2.2.2 (last release with Intel-mac wheels)...")
@@ -440,7 +493,7 @@ def _install_madmom_windows():
 def install_dependencies():
     """Install all Python dependencies."""
     log("Upgrading pip...")
-    subprocess.run([get_pip(), "install", "--upgrade", "pip"], capture_output=True)
+    subprocess.run(pip_cmd() + ["install", "--upgrade", "pip"], capture_output=True)
 
     essentials = list(ESSENTIAL_PACKAGES)
     if IS_MAC and not MAC_ARM:
@@ -497,38 +550,48 @@ def install_dependencies():
         log("madmom patch skipped (non-critical)", "WARN")
 
 
-def _download_ffmpeg_mac_intel(bin_dir):
-    """Intel Mac: fetch static ffmpeg/ffprobe builds into core/ffmpeg/bin.
+def _download_ffmpeg_mac(bin_dir):
+    """macOS: fetch static ffmpeg/ffprobe builds into core/ffmpeg/bin.
 
-    Homebrew stopped building Intel bottles, so `brew install ffmpeg` now
-    compiles ffmpeg and its dependencies from source (hours on an old i5).
+    Intel: Homebrew stopped building Intel bottles, so `brew install ffmpeg`
+    now compiles ffmpeg and its dependencies from source (hours on an old i5).
     evermeet.cx is the Intel static build ffmpeg.org's download page links to.
+    Apple Silicon: only for the self-contained engine (see FFMPEG_MAC_ARM).
     core/config.py picks core/ffmpeg/bin up and prepends it to PATH.
     """
     import hashlib
     os.makedirs(bin_dir, exist_ok=True)
-    for tool, (url, sha256) in FFMPEG_MAC_INTEL.items():
+    builds = FFMPEG_MAC_ARM if MAC_ARM else FFMPEG_MAC_INTEL
+    arch = "Apple Silicon" if MAC_ARM else "Intel Mac"
+    for tool, (url, sha256) in builds.items():
         dest = os.path.join(bin_dir, tool)
         if os.path.exists(dest):
             log(f"Bundled {tool} already installed: {dest}", "OK")
             continue
-        log(f"Downloading static {tool} for Intel Mac...")
+        log(f"Downloading static {tool} for {arch}...")
         tmp_zip = os.path.join(tempfile.gettempdir(), f"stemtube-{tool}.zip")
         try:
-            with urllib.request.urlopen(url, timeout=120) as r, open(tmp_zip, "wb") as f:
+            req = urllib.request.Request(url, headers={"User-Agent": "StemTube-Setup"})
+            with urllib.request.urlopen(req, timeout=120) as r, open(tmp_zip, "wb") as f:
                 shutil.copyfileobj(r, f)
             with open(tmp_zip, "rb") as f:
                 digest = hashlib.sha256(f.read()).hexdigest()
             if digest != sha256:
                 raise RuntimeError(f"checksum mismatch ({digest})")
             with zipfile.ZipFile(tmp_zip) as z:
-                z.extract(tool, bin_dir)
+                # the binary sits at the root of the archive, or one folder down
+                member = next(n for n in z.namelist()
+                              if os.path.basename(n) == tool and not n.endswith("/"))
+                with z.open(member) as src, open(dest, "wb") as out:
+                    shutil.copyfileobj(src, out)
             os.chmod(dest, 0o755)
             log(f"{tool} installed: {dest}", "OK")
         except Exception as e:
             log(f"{tool} download failed: {e}", "ERROR")
-            log("Get the Intel static builds from https://evermeet.cx/ffmpeg/ and "
+            log(f"Get the static build from {url.rsplit('/', 1)[0]}/ and "
                 f"put ffmpeg + ffprobe in {bin_dir}", "WARN")
+            if BUNDLE_FFMPEG:
+                FAILED_INSTALLS.append(f"static {tool}")
         finally:
             if os.path.exists(tmp_zip):
                 os.remove(tmp_zip)
@@ -543,6 +606,11 @@ def setup_ffmpeg():
         log("FFmpeg already installed", "OK")
         return
 
+    if IS_MAC and BUNDLE_FFMPEG:
+        # Engine mode: the engine must not depend on the build machine's ffmpeg.
+        _download_ffmpeg_mac(os.path.join(ffmpeg_dir, "bin"))
+        return
+
     if platform.system() != "Windows":
         # On Linux/macOS, ffmpeg is typically installed via package manager
         candidates = [shutil.which("ffmpeg")]
@@ -553,7 +621,7 @@ def setup_ffmpeg():
                 log(f"System FFmpeg found: {cand}", "OK")
                 return
         if IS_MAC and not MAC_ARM:
-            _download_ffmpeg_mac_intel(os.path.join(ffmpeg_dir, "bin"))
+            _download_ffmpeg_mac(os.path.join(ffmpeg_dir, "bin"))
             return
         hint = "brew install ffmpeg" if IS_MAC else "sudo apt install ffmpeg"
         log(f"FFmpeg not found — install via: {hint}", "WARN")
@@ -637,7 +705,17 @@ def main():
     parser = argparse.ArgumentParser(description='StemTube Desktop Setup')
     parser.add_argument('--cpu-only', action='store_true', help='Force CPU-only installation')
     parser.add_argument('--skip-models', action='store_true', help='Skip ML model downloads')
+    parser.add_argument('--no-venv', action='store_true',
+                        help='Install into the Python running this script instead of ./venv '
+                             '(self-contained engine build, see macos-installer/)')
+    parser.add_argument('--bundle-ffmpeg', action='store_true',
+                        help='macOS: always download the static ffmpeg into core/ffmpeg/bin')
     args = parser.parse_args()
+
+    global TARGET_PYTHON, BUNDLE_FFMPEG
+    if args.no_venv:
+        TARGET_PYTHON = sys.executable
+    BUNDLE_FFMPEG = args.bundle_ffmpeg
 
     print("=" * 60)
     print("  StemTube Desktop — Setup")
@@ -684,6 +762,10 @@ def main():
     print("  Setup complete!")
     print("=" * 60)
     print()
+    if TARGET_PYTHON:
+        print(f"  Dependencies installed into {TARGET_PYTHON}")
+        print()
+        return
     print("  To launch StemTube Desktop:")
     print()
     if platform.system() == "Windows":
