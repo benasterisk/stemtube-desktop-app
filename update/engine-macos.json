@@ -1,0 +1,16 @@
+{
+  "_comment": "Where the macOS app finds its engine (macos-installer/app/main.swift reads this at every launch). 'generation' is the engine generation currently published: an installed engine with a lower one is replaced. One entry per architecture, as printed by macos-installer/build-engine.sh; an architecture without an entry has no engine yet. 'app' is the newest app shell: an older installed app shows a link to it. See macos-installer/README.md.",
+  "generation": 1,
+  "app": {
+    "version": "2.3.0",
+    "url": "https://github.com/benasterisk/stemtube-desktop-releases/releases/latest"
+  },
+  "engines": {
+    "x86_64": {
+      "url": "https://github.com/benasterisk/stemtube-desktop-releases/releases/download/v2.3.0/StemTube-engine-macos-x86_64.tar.gz",
+      "sha256": "c27bfd559b412cc4e3791bf06249bf912952125c08d495e35d3865c07bae43d8",
+      "size": 486892049,
+      "min_macos": "13.4"
+    }
+  }
+}

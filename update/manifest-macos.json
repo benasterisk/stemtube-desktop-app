@@ -1,0 +1,11 @@
+{
+  "edition": "standard",
+  "min_engine_version": 1,
+  "base_commit": "3e22cac",
+  "also_from": [],
+  "target_commit": "b6cffa8",
+  "target_time": 1796378309,
+  "restart_required": false,
+  "files": [],
+  "pip_installs": []
+}
