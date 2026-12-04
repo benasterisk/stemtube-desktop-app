@@ -17,7 +17,7 @@ The app runs a local server and opens in your **default browser** at `http://127
 
 ## Requirements
 
-- **Windows 10/11** (64-bit), a 64-bit Linux (glibc ≥ 2.35), or a Mac (Intel with macOS 13.4+, or Apple Silicon)
+- **Windows 10/11** (64-bit), a 64-bit Linux (glibc ≥ 2.35), or an Intel Mac with macOS 13.4+ (Apple Silicon: from source for now, see below)
 - **Python 3.12+** — [Download from python.org](https://www.python.org/downloads/) (NOT Windows Store; only for source installs — the packaged app ships its own)
 - **~4 GB disk space** (CPU mode) or **~8 GB** (GPU + pre-downloaded models)
 - **NVIDIA GPU** (optional) — For faster stem extraction and lyrics transcription
@@ -32,9 +32,11 @@ Both the `.exe` and the `.deb` are **light installers** (~1–2 MB). They contai
 
 Download and run **`StemTube_Desktop_2.3.0_x64-setup.exe`** from the release. The engine is ~0.6 GB (CPU) or ~3 GB (GPU).
 
-### macOS (Intel and Apple Silicon)
+### macOS (Intel)
 
 Download **`StemTube-Desktop-macOS.dmg`** (~300 KB, one file for every Mac), open it and drag **StemTube Desktop** onto **Applications**. The first launch downloads the self-contained engine for your Mac (~470 MB on Intel) with a progress window, then opens StemTube in your browser. No Python, Homebrew or FFmpeg to install; the app and its engine update themselves.
+
+**Apple Silicon (M1 and later):** the same app runs there, but its engine is not published yet — the app says so instead of downloading anything. Until it is, run StemTube from source ([docs/MACOS.md](docs/MACOS.md)).
 
 The app is not signed with an Apple Developer ID yet, so macOS asks you to allow its first launch: on macOS 15, click *Done*, then **System Settings → Privacy & Security → Open Anyway**; on macOS 13/14, right-click the app → **Open**. Or install it from the Terminal, which avoids the prompt:
 

@@ -880,7 +880,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         }
         guard var chosen = source else {
             if !required { return }
-            throw ShellError("No StemTube engine is published for this Mac (\(arch)) yet.")
+            // Say which Macs, and that there is a way meanwhile: this is the
+            // whole first-launch experience of a Mac without an engine.
+            let macs = arch == "arm64" ? "Apple Silicon Macs (M1 and later)" : "this Mac (\(arch))"
+            throw ShellError("The StemTube engine for \(macs) is not published yet. "
+                             + "Meanwhile StemTube can run there from source: see docs/MACOS.md "
+                             + "on github.com/benasterisk/stemtube-desktop-app.")
         }
         do {
             if chosen.sha256 == nil {

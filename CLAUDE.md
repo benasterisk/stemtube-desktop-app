@@ -83,7 +83,7 @@ Platform facts baked into the code:
   last release with macOS x86_64 wheels (`setup_desktop.py`). **Apple
   Silicon: pinned to 2.7.0**, the Linux engine's pin, for the same reason
   (from 2.8 torchaudio needs torchcodec + FFmpeg shared libs and Demucs dies
-  at `load_track`). Not yet tried on real Apple Silicon hardware.
+  at `load_track`). Never built nor tried on Apple Silicon hardware.
 - **madmom**: PyPI 0.16.1 doesn't build under PEP 517 on macOS either → git
   build with `--no-build-isolation` (same recipe as the Linux AppImage).
   Requires Xcode CLT (clang); setup checks for it.
@@ -181,6 +181,16 @@ Rules that keep it correct:
   updater side is served by `tools/serve_manifest.py`.
 - A checkout and the packaged app both use port 5011 and do NOT share their
   library (checkout = dev mode, data in `core/`).
+- **GitHub Actions is disabled for this repository by GitHub** (December
+  2026): the Actions page says "currently disabled for this repository,
+  reach out to GitHub Support", while `actions/permissions` in the API
+  answers `enabled: true`. A pushed tag creates no run, no check suite and no
+  error — look at the Actions page before waiting for a run. Consequences:
+  `build-macos.yml` has never run, the Intel engine and the `.dmg` on the
+  release were built on a Mac and uploaded with `gh release upload`, and
+  **there is no Apple Silicon engine** (the app tells such a Mac so). Do not
+  route the build through another repository to get around it; the owner has
+  to ask GitHub Support.
 
 **Gotchas learned validating the from-source variant on a real Intel Mac**
 (Hackintosh i5-7400, 8 GB, macOS 15 — don't rediscover them):

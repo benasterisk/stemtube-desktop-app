@@ -11,8 +11,11 @@ Two ways to run it:
   this page, from [Prerequisites](#prerequisites-from-source) on.
 
 Status: validated end to end on an Intel Mac (December 2026), packaged app
-included. The Apple Silicon engine is built and tested by the CI workflow; it
-has not been tried by a person on real hardware yet.
+included, and published for Intel. **The Apple Silicon engine is not built
+yet**: it needs an Apple Silicon Mac or the CI workflow, and GitHub Actions
+is currently disabled for this repository on GitHub's side (see
+[Known limitations](#known-limitations)). On such a Mac the app says that no
+engine is published and downloads nothing; run from source meanwhile.
 
 Two hardware targets:
 
@@ -280,8 +283,17 @@ with the time spent slowed down; a seek or a stop/play empties it.
   Gatekeeper asks the user to allow the first launch, see
   [The packaged app](#the-packaged-app). `macos-installer/build-app.sh` is
   ready for a certificate (`CODESIGN_IDENTITY`, `NOTARY_PROFILE`).
-- **The Apple Silicon engine has not been tried on real hardware** — only
-  built and smoke-tested by CI.
+- **No Apple Silicon engine yet.** The recipe is written (torch 2.7.0, static
+  arm64 ffmpeg, `macos-installer/build-engine.sh`) but has never run: no
+  Apple Silicon Mac at hand, and the CI workflow
+  (`.github/workflows/build-macos.yml`) cannot start — the repository's
+  Actions page says *"GitHub Actions is currently disabled for this
+  repository. Please reach out to GitHub Support for assistance"* (the
+  repository setting itself is on; only GitHub can lift it). The pushed tag
+  `macos-v2.3.0` therefore triggered nothing. To publish that engine: run
+  `macos-installer/build-engine.sh` on an Apple Silicon Mac, or re-push the
+  tag once Actions works again, then follow *Publishing a release* in
+  `macos-installer/README.md`.
 - `use_gpu_for_extraction` in the settings has no effect on Intel macs
   (there is nothing to accelerate with).
 - **A git checkout is never updated by the in-app updater** (`core/updater.py`

@@ -24,8 +24,12 @@ Nothing else to install: no Python, no Homebrew, no ffmpeg, no Xcode tools.
 Later launches take a few seconds and need no network.
 
 Requirements: **macOS 13.4 or later on Intel** (measured on the engine, see
-`min_macos` below; the Apple Silicon floor is measured by the CI build), about
-3 GB of free disk space.
+`min_macos` below), about 3 GB of free disk space.
+
+**Status, December 2026: only the Intel engine is published** (built and
+tested on an Intel Mac, release `v2.3.0`). The Apple Silicon engine has never
+been built: on such a Mac the app says that no engine is published for it.
+See [Building](#building) for what is missing.
 
 ### First launch: Gatekeeper
 
@@ -125,6 +129,16 @@ Both need only the Xcode Command Line Tools. `build-engine.sh`:
 An engine can only be built on its own architecture. The Intel one can be
 built on any Intel Mac; the Apple Silicon one needs an Apple Silicon Mac or the
 CI workflow.
+
+**The CI workflow has never run.** GitHub Actions is disabled for this
+repository on GitHub's side: its Actions page says *"GitHub Actions is
+currently disabled for this repository. Please reach out to GitHub Support
+for assistance"*, while the repository setting (and the REST API) say it is
+enabled. A pushed tag creates no run and no error — the tag `macos-v2.3.0`
+(the commit engine generation 1 was built from) is there and triggered
+nothing. Once GitHub lifts that, delete and re-push the tag (or push a new
+one) to start the build, and expect to debug the Apple Silicon job: nothing
+in it has been exercised yet.
 
 ## Publishing a release
 
