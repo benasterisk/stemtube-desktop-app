@@ -1,17 +1,68 @@
-# StemTube Desktop on macOS (unpackaged, run-from-source)
+# StemTube Desktop on macOS
 
-Status: **validation phase**. This is the exact counterpart of the Windows /
-Linux run-from-source mode (`setup_desktop.py` + `launcher.py`). A packaged
-`.app` will come after this variant is validated.
+Two ways to run it:
+
+- **The packaged app** — what users install: a small `StemTube Desktop.app`
+  that downloads a self-contained engine on first launch and keeps itself up
+  to date. Nothing else to install. See [The packaged app](#the-packaged-app)
+  below and `macos-installer/README.md`.
+- **From source** — for development: the exact counterpart of the Windows /
+  Linux run-from-source mode (`setup_desktop.py` + `launcher.py`). The rest of
+  this page, from [Prerequisites](#prerequisites-from-source) on.
+
+Status: validated end to end on an Intel Mac (December 2026), packaged app
+included. The Apple Silicon engine is built and tested by the CI workflow; it
+has not been tried by a person on real hardware yet.
 
 Two hardware targets:
 
 | Target | PyTorch | Compute |
 |--------|---------|---------|
 | Intel Mac / Hackintosh (x86_64) | pinned **2.2.2** (last release with Intel-mac wheels) | CPU only |
-| Apple Silicon (M1 and later, arm64) | latest | CPU by default; MPS opt-in (`STEMTUBE_USE_MPS=1`) |
+| Apple Silicon (M1 and later, arm64) | pinned **2.7.0** (same pin as the Linux engine) | CPU by default; MPS opt-in (`STEMTUBE_USE_MPS=1`) |
 
-## Prerequisites
+## The packaged app
+
+Download `StemTube-Desktop-macOS.dmg`, drag **StemTube Desktop** onto
+**Applications**, open it. One disk image (about 300 KB) serves every Mac: the
+app detects Intel or Apple Silicon and downloads the matching engine — Python
+3.12, PyTorch, Demucs, ffmpeg and the application itself, about 470 MB on
+Intel — then starts StemTube and opens the browser. The small window that
+stays on screen reopens the page and quits StemTube; closing it stops the
+engine.
+
+- **Gatekeeper**: the app is not signed with an Apple Developer ID yet, so
+  macOS blocks the first launch of a copy downloaded with a browser. On macOS
+  15: click *Done*, then *System Settings → Privacy & Security → Open Anyway*.
+  On macOS 13/14: right-click the app → *Open*. Or install from the Terminal,
+  which avoids the prompt:
+  ```bash
+  curl -fsSL https://raw.githubusercontent.com/benasterisk/stemtube-desktop-app/macos-variant/macos-installer/install.sh | bash
+  ```
+- **Requirements**: macOS 13.4 or later on Intel (the floor is measured on the
+  engine's binaries at build time; onnxruntime sets it), about 3 GB of disk.
+- **Where things are**: engine in
+  `~/Library/Application Support/StemTube Desktop/engine`, library and
+  settings in `…/StemTube Desktop/data`, logs in
+  `~/Library/Logs/StemTube Desktop` (menu *Help → Show Logs*).
+- **Updates are automatic**, at two levels. Application files: the in-app
+  updater, with a macOS manifest (`update/manifest-macos.json`); it runs at
+  start, at most once a day, and from *Settings → Check now*. The engine
+  itself (Python, PyTorch…): the app reads `update/engine-macos.json` at each
+  launch and replaces the engine when a newer generation is published. The
+  library and the settings are never touched.
+- **If something goes wrong**: the window says what, with *Try again* and
+  *Show logs*. *Help → Reinstall Engine…* downloads the engine again and keeps
+  the library.
+- **Measured on the validation Mac** (i5-7400, engine served from the same
+  machine, so without the download time): verification + unpacking 16 s,
+  first start 35 s (Python compiles its modules once), later starts 6–8 s,
+  quit immediate. A file update with one new dependency: applied and
+  restarted in about 4 s.
+
+Everything from here on is about running from source.
+
+## Prerequisites (from source)
 
 1. **Python 3.12 from python.org** (the "macOS 64-bit universal2 installer";
    3.12.10 is the last 3.12 release with an installer).
@@ -68,7 +119,9 @@ to quit cleanly.
 - **numpy is pinned to 1.26.4** — torch 2.2.2 is built against NumPy 1.x and
   breaks with NumPy 2, while current scipy/librosa *require* NumPy 2. The
   setup writes `venv/intel-mac-constraints.txt` (torch, torchaudio, numpy)
-  and exports it as `PIP_CONSTRAINT`, so pip picks the newest scipy
+  and exports it as `PIP_CONSTRAINT` (as a `file://` URL: pip splits that
+  variable on spaces, a plain path under "My Projects" breaks it), so pip
+  picks the newest scipy
   (1.17.x), librosa (0.11.x)... that still support numpy 1.26. To add a
   package by hand later, keep the same guard rails:
   ```bash
@@ -113,7 +166,10 @@ to quit cleanly.
 
 ## Apple Silicon (M1–M4+) notes
 
-- Latest torch from PyPI, MPS included. Make sure you run an **arm64**
+- torch/torchaudio **2.7.0** from PyPI, MPS included. Pinned like the Linux
+  engine: from 2.8 on, torchaudio reads and writes audio through torchcodec,
+  which needs FFmpeg shared libraries, and Demucs fails at `load_track`.
+  Make sure you run an **arm64**
   Python — `python3 -c "import platform; print(platform.machine())"` must
   print `arm64`, not `x86_64` (Rosetta). Setup warns if it detects Rosetta.
 - Extraction defaults to **CPU** (already fast on M-chips). To test GPU
@@ -218,16 +274,21 @@ output is consumed slower: the unplayed audio accumulates in the node's
 output FIFO for as long as playback (or an A/B loop) goes on. Memory grows
 with the time spent slowed down; a seek or a stop/play empties it.
 
-## Known limitations (this phase)
+## Known limitations
 
-- No `.app` bundle, no code signing, no DMG — launch from Terminal or the
-  `.command` file.
+- **The app is not signed with an Apple Developer ID** (ad-hoc signature):
+  Gatekeeper asks the user to allow the first launch, see
+  [The packaged app](#the-packaged-app). `macos-installer/build-app.sh` is
+  ready for a certificate (`CODESIGN_IDENTITY`, `NOTARY_PROFILE`).
+- **The Apple Silicon engine has not been tried on real hardware** — only
+  built and smoke-tested by CI.
 - `use_gpu_for_extraction` in the settings has no effect on Intel macs
   (there is nothing to accelerate with).
-- **The in-app updater is disabled on macOS** (`core/updater.py`). Its
-  manifest is generated from `main`, which does not contain the macOS code
-  yet: on a fresh checkout it would overwrite `app.py`, `launcher.py`,
-  `core/config.py` and `core/stems_extractor.py` with the Windows/Linux
-  versions at the first launch. Update with `git pull` (then re-run
-  `python3 setup_desktop.py` if dependencies changed). Re-enable it once
-  the macOS variant is on `main` and in the manifests.
+- **A git checkout is never updated by the in-app updater** (`core/updater.py`
+  only patches the packaged engine, which knows the commit it was built
+  from; a checkout would have its files overwritten). Update a checkout with
+  `git pull`, then re-run `python3 setup_desktop.py` if dependencies changed.
+- **A checkout and the packaged app do not share their library**: from source,
+  user data lives in the checkout (`core/`, "development mode"); the app keeps
+  it in `~/Library/Application Support/StemTube Desktop/data`. Both use port
+  5011, so only one can run at a time.

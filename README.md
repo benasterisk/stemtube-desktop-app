@@ -1,6 +1,6 @@
 # StemTube Desktop
 
-Version **2.3.0**. Desktop application (Windows and Linux) for AI-powered music analysis of your own audio files. Extracts stems, detects chords and transcribes lyrics — all locally on your machine.
+Version **2.3.0**. Desktop application (Windows, Linux and macOS) for AI-powered music analysis of your own audio files. Extracts stems, detects chords and transcribes lyrics — all locally on your machine.
 
 The app runs a local server and opens in your **default browser** at `http://127.0.0.1:5011`; a small control window stays behind it to show the URL, reopen the browser and quit cleanly. There is no embedded webview.
 
@@ -17,7 +17,7 @@ The app runs a local server and opens in your **default browser** at `http://127
 
 ## Requirements
 
-- **Windows 10/11** (64-bit) or a 64-bit Linux (glibc ≥ 2.35)
+- **Windows 10/11** (64-bit), a 64-bit Linux (glibc ≥ 2.35), or a Mac (Intel with macOS 13.4+, or Apple Silicon)
 - **Python 3.12+** — [Download from python.org](https://www.python.org/downloads/) (NOT Windows Store; only for source installs — the packaged app ships its own)
 - **~4 GB disk space** (CPU mode) or **~8 GB** (GPU + pre-downloaded models)
 - **NVIDIA GPU** (optional) — For faster stem extraction and lyrics transcription
@@ -31,6 +31,18 @@ Both the `.exe` and the `.deb` are **light installers** (~1–2 MB). They contai
 ### Windows
 
 Download and run **`StemTube_Desktop_2.3.0_x64-setup.exe`** from the release. The engine is ~0.6 GB (CPU) or ~3 GB (GPU).
+
+### macOS (Intel and Apple Silicon)
+
+Download **`StemTube-Desktop-macOS.dmg`** (~300 KB, one file for every Mac), open it and drag **StemTube Desktop** onto **Applications**. The first launch downloads the self-contained engine for your Mac (~470 MB on Intel) with a progress window, then opens StemTube in your browser. No Python, Homebrew or FFmpeg to install; the app and its engine update themselves.
+
+The app is not signed with an Apple Developer ID yet, so macOS asks you to allow its first launch: on macOS 15, click *Done*, then **System Settings → Privacy & Security → Open Anyway**; on macOS 13/14, right-click the app → **Open**. Or install it from the Terminal, which avoids the prompt:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/benasterisk/stemtube-desktop-app/macos-variant/macos-installer/install.sh | bash
+```
+
+Details, updates and troubleshooting: [`docs/MACOS.md`](docs/MACOS.md) and [`macos-installer/README.md`](macos-installer/README.md).
 
 ### Ubuntu / Debian
 

@@ -71,16 +71,19 @@ source venv/bin/activate      # venv\Scripts\activate on Windows
 python launcher.py
 ```
 
-## macOS variant (unpackaged — validation phase)
+## macOS variant
 
-Run-from-source only for now, strictly the same flow as Windows/Linux
-(`python setup_desktop.py` → `python launcher.py`, or the double-click
-`StemTube Desktop.command`). Packaging (.app/DMG) comes after validation.
-See `docs/MACOS.md`. Platform facts baked into the code:
+Lives on the `macos-variant` branch. Two ways to run it, see `docs/MACOS.md`:
+from source, strictly the same flow as Windows/Linux (`python
+setup_desktop.py` → `python launcher.py`, or the double-click
+`StemTube Desktop.command`), and the packaged app (next section).
+Platform facts baked into the code:
 
 - **Intel mac (incl. Hackintosh): torch/torchaudio pinned to 2.2.2** — the
-  last release with macOS x86_64 wheels (`setup_desktop.py`). Apple Silicon
-  gets the latest torch (MPS included).
+  last release with macOS x86_64 wheels (`setup_desktop.py`). **Apple
+  Silicon: pinned to 2.7.0**, the Linux engine's pin, for the same reason
+  (from 2.8 torchaudio needs torchcodec + FFmpeg shared libs and Demucs dies
+  at `load_track`). Not yet tried on real Apple Silicon hardware.
 - **madmom**: PyPI 0.16.1 doesn't build under PEP 517 on macOS either → git
   build with `--no-build-isolation` (same recipe as the Linux AppImage).
   Requires Xcode CLT (clang); setup checks for it.
@@ -99,24 +102,93 @@ See `docs/MACOS.md`. Platform facts baked into the code:
 - `app.py: configure_gpu_and_restart()` short-circuits on Darwin (no
   cuDNN/LD_LIBRARY_PATH logic, no re-exec).
 
-**Gotchas learned validating this on a real Intel Mac** (Hackintosh i5-7400,
-8 GB, macOS 15 — don't rediscover them):
-- **The in-app updater is disabled on Darwin** (`core/updater.py:
-  check_and_apply`). Its manifest comes from `main`, which lacks the macOS
-  code; a fresh checkout has no recorded commit, so the updater "trusts the
-  manifest" and overwrites `app.py`, `launcher.py`, `core/config.py`,
-  `core/stems_extractor.py` with the Windows/Linux versions on first launch.
-  Remove the guard only once manifests are generated from a tree that
-  contains the macOS variant.
+### macOS distribution (app + engine) — `macos-installer/`
+
+Same model as Windows (Tauri shell + backend zip) and Linux (.deb + AppImage):
+- **`StemTube Desktop.app`** (`app/main.swift`, built by `build-app.sh` with
+  `swiftc` only, universal, ad-hoc signed, shipped as a ~300 KB `.dmg`). No
+  engine inside. It downloads the engine, starts `engine/run.sh` (which runs
+  **`app.py` directly, like the Tauri shell — no Tk, `launcher.py` is the
+  from-source path only**), opens the browser, and is the control window.
+- **The engine** (`build-engine.sh` → `StemTube-engine-macos-<arch>.tar.gz`):
+  python-build-standalone + `setup_desktop.py --no-venv --bundle-ffmpeg` +
+  `git archive` of ONE commit, unpacked into
+  `~/Library/Application Support/StemTube Desktop/engine/{python,app,run.sh,
+  stemtube-engine.json}`. User data: `…/StemTube Desktop/data`
+  (`STEMTUBE_DATA_DIR`). Logs: `~/Library/Logs/StemTube Desktop`.
+- **Three update levels**: files → `core/updater.py` with
+  `update/manifest-macos.json`; engine → `update/engine-macos.json`
+  (`generation`, per-arch url/sha256/size/min_macos), read by the shell at
+  every launch; shell → a "newer app" link driven by `app.version` there.
+- Release and update procedures: `macos-installer/README.md`.
+
+Rules that keep it correct:
+- **An engine is exactly one commit.** `build-engine.sh` uses `git archive`;
+  never build one from uncommitted changes. Its `stemtube-engine.json`
+  (`commit`, `commit_time`) is the updater's starting point, and the updater's
+  state file sits in the engine folder so it dies with a replaced engine.
+- **The macOS manifest's base is the commit of the oldest engine in use**
+  (`gen_manifest.py <engine_commit> HEAD --out update/manifest-macos.json
+  --keep-also-from`). Only commits between base and target are safe
+  `also_from` entries; the tool checks that.
+- **A git checkout is never patched** (no stamp → `_engine_info()` is None →
+  updater off): it would be overwritten. Update it with `git pull`.
+- **Bump `ENGINE_GENERATION`** (build-engine.sh + engine-macos.json) for
+  anything that is not a file of the app tree: torch, Python, a compiled
+  dependency, `run.sh`. Pure-Python additions go through `update/deps.json`.
+- `src-tauri/` must not be in the engine tree: its presence is what switches
+  `core/config.py` to development mode (user data inside the code tree).
+
+**Gotchas learned building and testing it** (Intel Mac, December 2026):
+- **pip splits `PIP_CONSTRAINT` on whitespace.** The engine lives under
+  "Application Support/StemTube Desktop": a plain path made every pip call of
+  the app fail ("Could not open constraint file: …/Application"). It is
+  exported as a `file://` URL (`run.sh`, `setup_desktop.py:
+  pin_intel_mac_stack`). Always test the shell with `STEMTUBE_SUPPORT_DIR`
+  pointing at a folder **with a space in its name**.
+- **Ignored signals survive `exec`.** The shell ignores SIGTERM/SIGINT/SIGHUP
+  (handled by dispatch sources) and SIGPIPE; spawned without
+  `POSIX_SPAWN_SETSIGDEF` the engine inherited that and did not stop on quit
+  (killed after the 3 s grace period).
+- **pip caches the wheels it compiles.** tinysoundfont has no Intel-mac
+  wheel; a copy compiled earlier on the build machine (deployment target =
+  that machine's macOS) was reused and made the whole engine "macOS 15
+  only". `--no-cache-dir` for what is compiled at engine build time.
+- **Wheel tags are not the truth about the minimum macOS.** onnxruntime is
+  tagged `macosx_13_0` and its binary says 13.4; pip also always takes the
+  newest-OS wheel (scipy's macOS 14 "Accelerate" build on a macOS 15 builder).
+  `engine_tools.py` swaps such wheels for the older-OS build of the same
+  version and then measures `minos` on every Mach-O file (`otool -l`).
+- **Bytecode caches are stripped from the engine** (they embed the build
+  machine's paths, and are a third of the files): the first start after an
+  engine install compiles what it imports (35 s instead of 7 s here).
+- **`app.py` re-wraps stdout**, and that wrapper is not flushed by
+  `os.execv`: the updater's last lines vanished from `engine.log` until
+  `restart_now()` flushed first.
+- **The updater restarts with `os.execv`: same PID.** The shell's child
+  handle stays valid (unlike Windows, see `kill_stray_backends` in
+  `main.rs`); engine processes orphaned by a crashed shell are swept at the
+  next launch with `pkill -f <engine python path>`.
+- **Seeing the window without screen-recording permission**:
+  `STEMTUBE_SHELL_SNAPSHOT_DIR` makes the shell write a PNG of its window at
+  each state change. With `STEMTUBE_ENGINE_INDEX_URL` (a local
+  `python -m http.server`), `STEMTUBE_SUPPORT_DIR` and `STEMTUBE_NO_BROWSER=1`
+  the whole install → run → update → quit cycle can be tested unattended; the
+  updater side is served by `tools/serve_manifest.py`.
+- A checkout and the packaged app both use port 5011 and do NOT share their
+  library (checkout = dev mode, data in `core/`).
+
+**Gotchas learned validating the from-source variant on a real Intel Mac**
+(Hackintosh i5-7400, 8 GB, macOS 15 — don't rediscover them):
 - **Homebrew has no Intel bottles anymore** — `brew install ffmpeg` compiles
   ffmpeg and all its dependencies from source there. Setup downloads pinned,
   sha256-checked static builds from evermeet.cx instead (`FFMPEG_MAC_INTEL`).
   When bumping the version, update both URLs and both checksums.
 - **numpy must stay 1.26.x on Intel** (torch 2.2.2 is a NumPy-1 build) while
   current scipy/librosa require NumPy 2. Setup exports `PIP_CONSTRAINT`
-  (`venv/intel-mac-constraints.txt`: torch, torchaudio, numpy) so the
-  resolver picks compatible releases. Never `pip install` into that venv
-  without it.
+  (`venv/intel-mac-constraints.txt`: torch, torchaudio, numpy; as a
+  `file://` URL, see above) so the resolver picks compatible releases. Never
+  `pip install` into that venv without it.
 - **Intel-mac wheels are disappearing** (llvmlite > 0.45, hence numba > 0.62,
   have none). Setup adds `--only-binary :all: --no-binary demucs` on Intel so
   pip walks back to the last release with a wheel instead of compiling an
