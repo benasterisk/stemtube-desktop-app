@@ -3,13 +3,13 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>StemTube Desktop — One-click Windows install</title>
-    <meta name="description" content="The full StemTube audio engine — AI stem separation, chord detection, madmom beat tracking, Whisper lyrics — packaged as a single Windows installer. No Python, no setup, no account.">
+    <title>StemTube Desktop — One-click install for Windows, macOS and Linux</title>
+    <meta name="description" content="The full StemTube audio engine — AI stem separation, chord detection, madmom beat tracking, Whisper lyrics — packaged as a one-click installer for Windows, macOS and Linux. No Python, no setup, no account.">
     <meta name="theme-color" content="#0a0a0f">
 
     <!-- Open Graph -->
-    <meta property="og:title" content="StemTube Desktop — One-click Windows install">
-    <meta property="og:description" content="Separate stems, detect chords and beats, transcribe lyrics, mix and practice — all offline, single user, on your Windows machine.">
+    <meta property="og:title" content="StemTube Desktop — One-click install for Windows, macOS and Linux">
+    <meta property="og:description" content="Separate stems, detect chords and beats, transcribe lyrics, mix and practice — all offline, single user, on your Windows, macOS or Linux machine.">
     <meta property="og:type" content="website">
     <meta property="og:image" content="img/Main_Mixer.png">
 
@@ -81,7 +81,7 @@
         <div class="hero-content">
             <div class="hero-badge">
                 <span class="dot"></span>
-                <span data-i18n="hero.badge">Windows · Offline · Single User · Free</span>
+                <span data-i18n="hero.badge">Windows · macOS · Linux · Offline · Free</span>
             </div>
 
             <h1 data-i18n-html="hero.title">Click. Install. <span class="accent">Make music.</span></h1>
@@ -93,6 +93,9 @@
             <div class="hero-actions">
                 <a href="https://github.com/benasterisk/stemtube-desktop-releases/releases/download/v2.3.0/StemTube_Desktop_2.3.0_x64-setup.exe" class="btn btn-primary">
                     <i class="fab fa-windows"></i> <span data-i18n="hero.btnDownload">Download for Windows</span>
+                </a>
+                <a href="#macos" class="btn btn-secondary">
+                    <i class="fab fa-apple"></i> <span data-i18n="hero.btnMac">Install on macOS</span>
                 </a>
                 <a href="#linux" class="btn btn-secondary">
                     <i class="fab fa-linux"></i> <span data-i18n="hero.btnLinux">Install on Linux</span>
@@ -147,6 +150,18 @@
         <p class="section-subtitle fade-in" data-i18n="news.subtitle">Latest changes in the Desktop app. Reinstall over your current version to get them — your library is kept.</p>
 
         <div class="news-list">
+
+            <!-- 2026-12-04 - macOS version (Intel) -->
+            <article class="news-entry fade-in">
+                <div class="news-entry-head">
+                    <span class="news-date">2026-12-04</span>
+                    <span class="news-tag">macOS</span>
+                </div>
+                <h3><i class="fab fa-apple"></i> <span data-i18n="news.macos.title">StemTube Desktop is now on macOS</span></h3>
+                <p data-i18n="news.macos.desc">The Desktop edition now installs on Intel Macs (macOS 13.4 or later): a 300 KB app that downloads its engine on first launch, then keeps itself up to date. Nothing else to install: no Python, no Homebrew, no FFmpeg.</p>
+                <p><a href="#macos" style="color:var(--accent);font-weight:600;"><i class="fas fa-arrow-down"></i> <span data-i18n="hero.btnMac">Install on macOS</span></a> &nbsp;·&nbsp; <a href="https://github.com/benasterisk/stemtube-desktop-releases/releases/tag/v2.3.0" target="_blank" style="color:var(--accent);font-weight:600;"><span data-i18n="hero.btnRelease">Release notes</span></a></p>
+                <p class="news-note" data-i18n="news.macos.note">Apple Silicon Macs (M1 and later) are not supported yet: their engine is in preparation. The app is not signed with an Apple Developer ID, so macOS asks you to allow its first launch.</p>
+            </article>
 
             <!-- 2026-11-23 - Version 2.3.0: auto remix, MIDI tracks, quantize -->
             <article class="news-entry fade-in">
@@ -260,6 +275,16 @@
                 <p data-i18n="feature.mixer.desc">Per-stem volume, pan, mute and solo. Tempo adjustment with pitch correction (SoundTouch). Waveform with playhead scrubbing.</p>
             </div>
             <div class="feature-card fade-in">
+                <div class="feature-icon"><i class="fas fa-magic"></i></div>
+                <h3 data-i18n="feature.remix.title">Auto remix</h3>
+                <p data-i18n="feature.remix.desc">A new copy of the song with cleaned, balanced stems in one of eight mixing styles (pop, rock, metal, soul/funk, jazz, acoustic/folk, reggae, blues). The original is untouched and every fader still works on the copy.</p>
+            </div>
+            <div class="feature-card fade-in">
+                <div class="feature-icon"><i class="fas fa-file-audio"></i></div>
+                <h3 data-i18n="feature.midi.title">MIDI tracks</h3>
+                <p data-i18n="feature.midi.desc">Every stem is transcribed to notes and played by a sampled instrument or a built-in synth (analog, FM, wavetable, plucked string, tonewheel organ, drum machine). Choose the sound per track, play the MIDI instead of a stem full of bleed, download the .mid files.</p>
+            </div>
+            <div class="feature-card fade-in">
                 <div class="feature-icon"><i class="fas fa-shield-alt"></i></div>
                 <h3 data-i18n="feature.privacy.title">Local & Private</h3>
                 <p data-i18n="feature.privacy.desc">Single-user, no account, no telemetry. Audio files never leave your machine. After first-launch download, the app works fully offline.</p>
@@ -290,6 +315,44 @@
                 <h3 data-i18n="step3.title">Mix and practice</h3>
                 <p data-i18n="step3.desc">Open the mixer: mute the guitar and play along with chord diagrams in real time, slow down the tempo without changing pitch, switch to karaoke focus to learn the lyrics.</p>
             </div>
+        </div>
+    </div>
+</section>
+
+<!-- ── macOS ───────────────────────────────────────────────────── -->
+<section class="how-it-works" id="macos">
+    <div class="container">
+        <div class="section-label fade-in"><i class="fab fa-apple"></i> macOS</div>
+        <h2 class="section-title fade-in" data-i18n="macos.title">Install on macOS</h2>
+        <p class="section-subtitle fade-in" data-i18n="macos.desc" style="max-width:760px;margin:0 auto 2.5rem;text-align:center;">
+            Download the disk image, open it and drag StemTube Desktop onto Applications. The first launch downloads the engine for your Mac (about 470 MB), then opens StemTube in your browser.
+        </p>
+        <div class="fade-in" style="max-width:820px;margin:0 auto;">
+
+            <!-- The disk image (Intel Macs) -->
+            <div style="border:1px solid rgba(35,197,82,.4);border-radius:14px;padding:1.7rem 1.6rem;margin-bottom:1.5rem;background:rgba(35,197,82,.05);text-align:center;">
+                <h3 style="margin:0 0 1.2rem;color:#23c552;">Intel Mac · macOS 13.4+</h3>
+                <a href="https://github.com/benasterisk/stemtube-desktop-releases/releases/download/v2.3.0/StemTube-Desktop-macOS.dmg" class="btn btn-primary" style="font-size:1.05rem;padding:.9rem 1.8rem;">
+                    <i class="fas fa-download"></i> <span data-i18n="macos.btn">Download the .dmg installer</span>
+                </a>
+
+                <!-- step-by-step -->
+                <ol style="text-align:left;max-width:600px;margin:1.4rem auto 0;padding-left:1.2rem;color:#cfcfd6;line-height:1.6;">
+                    <li data-i18n-html="macos.step1"><strong>Install it:</strong> open the downloaded <code>StemTube-Desktop-macOS.dmg</code> and drag <strong>StemTube Desktop</strong> onto <strong>Applications</strong>.</li>
+                    <li data-i18n-html="macos.step2"><strong>Allow it once:</strong> the app is not signed with an Apple Developer ID, so macOS blocks its first launch. Close the warning, open <strong>System Settings → Privacy &amp; Security</strong> and click <strong>Open Anyway</strong>. On macOS 13 and 14, right-click the app and choose <strong>Open</strong> instead.</li>
+                    <li data-i18n-html="macos.step3"><strong>First launch downloads the engine</strong> (about 470 MB, one time). A small window shows the progress, then StemTube opens in your browser. Afterwards the app and its engine update themselves.</li>
+                </ol>
+            </div>
+
+            <!-- Terminal alternative: no Gatekeeper prompt -->
+            <div style="border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:1.5rem 1.6rem;">
+                <p style="color:#cfcfd6;margin:0 0 1rem;" data-i18n="macos.terminal">Prefer the Terminal? This one-line install skips the security prompt:</p>
+                <pre style="background:#0d0d0d;border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:1rem 1.3rem;overflow-x:auto;margin:0;"><code style="color:#e8e8f0;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.92rem;">curl -fsSL https://raw.githubusercontent.com/benasterisk/stemtube-desktop-app/macos-variant/macos-installer/install.sh | bash</code></pre>
+            </div>
+
+            <p style="color:#999;font-size:.9rem;margin-top:1.6rem;text-align:center;" data-i18n="macos.req">
+                Intel Mac with macOS 13.4 or later, about 3 GB of free disk space. Apple Silicon (M1 and later): not available yet, the engine is in preparation.
+            </p>
         </div>
     </div>
 </section>
@@ -448,6 +511,9 @@
             <div class="cta-actions">
                 <a href="https://github.com/benasterisk/stemtube-desktop-releases/releases/download/v2.3.0/StemTube_Desktop_2.3.0_x64-setup.exe" class="btn btn-primary">
                     <i class="fas fa-download"></i> <span data-i18n="cta.btn1">Download for Windows</span>
+                </a>
+                <a href="#macos" class="btn btn-secondary">
+                    <i class="fab fa-apple"></i> <span data-i18n="cta.btnMac">Install on macOS</span>
                 </a>
                 <a href="https://github.com/benasterisk/stemtube-desktop-app/issues" target="_blank" class="btn btn-secondary">
                     <i class="fas fa-bug"></i> <span data-i18n="cta.btn2">Report an issue</span>
