@@ -1,0 +1,97 @@
+name: Build macOS engine and app
+
+# Builds what a Mac user needs (see macos-installer/README.md):
+#   - StemTube-engine-macos-x86_64.tar.gz   self-contained engine, Intel
+#   - StemTube-engine-macos-arm64.tar.gz    self-contained engine, Apple Silicon
+#   - StemTube-Desktop-macOS.dmg            the small universal app that
+#                                           downloads the right engine
+# and attaches them to a release. Same model as Windows (Tauri shell + backend
+# zip) and Linux (.deb launcher + AppImage engine).
+#
+# An engine can only be built on its own architecture, hence the two runners.
+# Each engine is unpacked somewhere else and exercised for real (server start,
+# then a Demucs separation) before it is uploaded.
+#
+# Trigger: push a tag like `v2.3.0` or `macos-v2.3.0`, or run manually.
+# After a run, copy each engine's printed "url / sha256 / size / min_macos"
+# entry into update/engine-macos.json and push: that file is what installed
+# apps read to find the engine.
+
+on:
+  push:
+    tags: ["v*", "macos-v*"]
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: "Release tag to attach assets to (e.g. v2.3.0)"
+        required: true
+        default: "macos-dev"
+
+permissions:
+  contents: write   # needed to create/upload release assets
+
+jobs:
+  engine:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: x86_64
+            runner: macos-15-intel
+          - arch: arm64
+            runner: macos-15
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - name: Checkout app source
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # the engine is stamped with its commit and date
+
+      - name: Cache pip downloads
+        uses: actions/cache@v4
+        with:
+          path: ~/Library/Caches/pip
+          key: pip-macos-${{ matrix.arch }}-${{ hashFiles('setup_desktop.py', 'macos-installer/build-engine.sh') }}
+
+      - name: Build the engine
+        run: |
+          set -euo pipefail
+          test "$(uname -m)" = "${{ matrix.arch }}"
+          macos-installer/build-engine.sh
+
+      - name: Unpack the archive elsewhere and test it for real
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/Engine Check"   # a space, like "Application Support"
+          tar -xzf "macos-installer/build/out/StemTube-engine-macos-${{ matrix.arch }}.tar.gz" \
+              -C "$RUNNER_TEMP/Engine Check"
+          macos-installer/smoke-test.sh "$RUNNER_TEMP/Engine Check/engine" --full
+
+      - name: Upload to release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.event.inputs.release_tag || github.ref_name }}
+          files: |
+            macos-installer/build/out/StemTube-engine-macos-${{ matrix.arch }}.tar.gz
+            macos-installer/build/out/StemTube-engine-macos-${{ matrix.arch }}.tar.gz.sha256
+          fail_on_unmatched_files: true
+
+  app:
+    runs-on: macos-15
+    steps:
+      - name: Checkout app source
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Build the app and its disk image
+        run: macos-installer/build-app.sh
+
+      - name: Upload to release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.event.inputs.release_tag || github.ref_name }}
+          files: |
+            macos-installer/build/out/StemTube-Desktop-macOS.dmg
+            macos-installer/build/out/StemTube-Desktop-macOS.dmg.sha256
+          fail_on_unmatched_files: true
