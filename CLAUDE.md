@@ -129,8 +129,12 @@ Rules that keep it correct:
   state file sits in the engine folder so it dies with a replaced engine.
 - **The macOS manifest's base is the commit of the oldest engine in use**
   (`gen_manifest.py <engine_commit> HEAD --out update/manifest-macos.json
-  --keep-also-from`). Only commits between base and target are safe
-  `also_from` entries; the tool checks that.
+  --keep-also-from --engine-index update/engine-macos.json`). The updater
+  refuses an install whose commit the manifest does not name: each engine
+  entry of `engine-macos.json` carries its `commit`, and `--engine-index`
+  turns an engine built between base and target into a starting point
+  (and stops on one older than the base). Only commits between base and
+  target are safe `also_from` entries; the tool checks that.
 - **A git checkout is never patched** (no stamp → `_engine_info()` is None →
   updater off): it would be overwritten. Update it with `git pull`.
 - **Bump `ENGINE_GENERATION`** (build-engine.sh + engine-macos.json) for

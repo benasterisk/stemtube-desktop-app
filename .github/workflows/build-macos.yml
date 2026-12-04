@@ -13,7 +13,7 @@ name: Build macOS engine and app
 # then a Demucs separation) before it is uploaded.
 #
 # Trigger: push a tag like `v2.3.0` or `macos-v2.3.0`, or run manually.
-# After a run, copy each engine's printed "url / sha256 / size / min_macos"
+# After a run, copy each engine's printed "commit / url / sha256 / size / min_macos"
 # entry into update/engine-macos.json and push: that file is what installed
 # apps read to find the engine.
 

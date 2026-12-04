@@ -7,6 +7,7 @@
   },
   "engines": {
     "x86_64": {
+      "commit": "3e22cac",
       "url": "https://github.com/benasterisk/stemtube-desktop-releases/releases/download/v2.3.0/StemTube-engine-macos-x86_64.tar.gz",
       "sha256": "c27bfd559b412cc4e3791bf06249bf912952125c08d495e35d3865c07bae43d8",
       "size": 486892049,

@@ -179,6 +179,7 @@ echo "sha256:         $SHA"
 echo
 echo "Entry for update/engine-macos.json (\"engines\" section):"
 echo "    \"$ARCH\": {"
+echo "      \"commit\": \"$COMMIT\","
 echo "      \"url\": \"https://github.com/benasterisk/stemtube-desktop-releases/releases/download/<tag>/$NAME\","
 echo "      \"sha256\": \"$SHA\","
 echo "      \"size\": $SIZE,"

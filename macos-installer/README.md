@@ -137,8 +137,8 @@ gh release upload v2.3.0 \
   StemTube-engine-macos-x86_64.tar.gz StemTube-engine-macos-x86_64.tar.gz.sha256 \
   StemTube-engine-macos-arm64.tar.gz StemTube-engine-macos-arm64.tar.gz.sha256 \
   --repo benasterisk/stemtube-desktop-releases --clobber
-# 3. Tell installed apps where the engines are: copy the "url / sha256 / size /
-#    min_macos" entry each engine build prints into update/engine-macos.json.
+# 3. Tell installed apps where the engines are: copy the "commit / url / sha256 /
+#    size / min_macos" entry each engine build prints into update/engine-macos.json.
 # 4. Regenerate the file manifest (see below), commit both, push macos-variant.
 ```
 
@@ -149,14 +149,16 @@ gh release upload v2.3.0 \
   "generation": 1,
   "app": { "version": "2.3.0", "url": "https://github.com/benasterisk/stemtube-desktop-releases/releases/latest" },
   "engines": {
-    "x86_64": { "url": "https://…/StemTube-engine-macos-x86_64.tar.gz", "sha256": "…", "size": 486889928, "min_macos": "13.4" },
-    "arm64":  { "url": "https://…/StemTube-engine-macos-arm64.tar.gz",  "sha256": "…", "size": 0, "min_macos": "…" }
+    "x86_64": { "commit": "3e22cac", "url": "https://…/StemTube-engine-macos-x86_64.tar.gz", "sha256": "…", "size": 486892049, "min_macos": "13.4" },
+    "arm64":  { "commit": "…", "url": "https://…/StemTube-engine-macos-arm64.tar.gz", "sha256": "…", "size": 0, "min_macos": "…" }
   }
 }
 ```
 
 An architecture missing from `engines` makes the app say that no engine is
-published for that Mac yet — nothing is downloaded blindly.
+published for that Mac yet — nothing is downloaded blindly. `commit` is not
+read by the app: it tells `gen_manifest.py` which commit each published engine
+starts from (see below).
 
 ## Publishing an update (no new engine)
 
@@ -164,15 +166,23 @@ Commit and push the change on `macos-variant`, then:
 
 ```bash
 python tools/gen_manifest.py <engine_commit> HEAD \
-    --out update/manifest-macos.json --keep-also-from
+    --out update/manifest-macos.json --keep-also-from \
+    --engine-index update/engine-macos.json
 git add update/manifest-macos.json && git commit -m "chore(update): macOS manifest" && git push
 ```
 
 `<engine_commit>` is the `commit` of the **oldest engine still in use**
 (`stemtube-engine.json`, also printed by `build-engine.sh`). The manifest lists
 every file changed since that commit, so any install between it and `HEAD` ends
-up identical to `HEAD`. `--keep-also-from` carries over the starting points of
-the manifest being replaced (earlier targets, later engines).
+up identical to `HEAD`. The updater only accepts an install whose commit the
+manifest names, so two options name them:
+
+- `--keep-also-from` carries over the starting points of the manifest being
+  replaced (its base, its earlier targets);
+- `--engine-index` reads the `commit` of every published engine: one built
+  after the base (the other architecture, built later) becomes a starting
+  point; one built *before* the base stops the tool — its installs could never
+  be updated, the base is wrong.
 
 An engine built from a commit newer than the manifest's target simply reports
 "up to date" (the manifest carries `target_time`, the engine `commit_time`).

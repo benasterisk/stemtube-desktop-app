@@ -12,7 +12,8 @@ macOS has its own manifest (its engine is built from the macos-variant branch;
 macos-installer/README.md):
 
     python tools/gen_manifest.py <engine_commit> HEAD \
-        --out update/manifest-macos.json --keep-also-from
+        --out update/manifest-macos.json --keep-also-from \
+        --engine-index update/engine-macos.json
 
 What it produces (see core/updater.py for the consuming contract):
   - edition            : read from edition.py at the target commit
@@ -158,6 +159,12 @@ def main():
              "(the --out file as it is now): its base, its also_from list and "
              "its target. Saves repeating --also-from for each earlier update.")
     ap.add_argument(
+        "--engine-index", default=None, metavar="FILE",
+        help="macOS: the engine index (update/engine-macos.json). Every engine "
+             "it lists is checked against this manifest through its 'commit': "
+             "one built between base and target becomes a starting point, one "
+             "built before the base is an error (it could never be updated).")
+    ap.add_argument(
         "--raw-base", default=None, metavar="URL",
         help="Download files from URL/<commit>/<path> instead of "
              "raw.githubusercontent.com (testing against a local server).")
@@ -187,6 +194,36 @@ def main():
                 also_from.append(h)
             else:
                 print(f"  not carried over (not between base and target): {h}")
+    if args.engine_index:
+        # The published engines are the installs that exist: each one must be
+        # able to start from this manifest. Nobody has to remember which commit
+        # each architecture's engine was built from — the index says it.
+        with open(args.engine_index, "r", encoding="utf-8") as f:
+            engines = json.load(f).get("engines") or {}
+        for arch, entry in sorted(engines.items()):
+            commit = (entry or {}).get("commit")
+            if not commit:
+                sys.exit(f"{args.engine_index}: the {arch} engine has no 'commit' "
+                         f"(printed by build-engine.sh, also in stemtube-engine.json)")
+            try:
+                h = git("rev-parse", "--short=7", f"{commit}^{{commit}}")
+            except subprocess.CalledProcessError:
+                sys.exit(f"{arch} engine: commit {commit} is not in this checkout "
+                         f"(git fetch?)")
+            if h == base or h == target or h in also_from:
+                continue
+            if is_ancestor(args.base_commit, h) and is_ancestor(h, args.target_commit):
+                also_from.append(h)
+                print(f"  {arch} engine ({h}) added as a starting point")
+            elif is_ancestor(args.target_commit, h):
+                # Built after this target: it already has every file listed here
+                # and reports "up to date" by itself (commit_time >= target_time).
+                print(f"  {arch} engine ({h}) is newer than the target: nothing to do")
+            else:
+                sys.exit(f"{arch} engine was built from {h}, which is older than "
+                         f"the base {base} (or on another branch): its installs "
+                         f"could never be updated. Use the oldest engine's commit "
+                         f"as <base_commit>.")
     edition = edition_at(args.target_commit)
     raw_base = (args.raw_base or repo_raw_base(edition)).rstrip("/")
 
