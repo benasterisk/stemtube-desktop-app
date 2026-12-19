@@ -110,6 +110,32 @@ delivered by the updater between 2.2.0 and this version.
 
 ### Fixed
 
+- **Slowing a song down no longer degrades after about twenty seconds.** The
+  slow-down path played the source at normal speed and asked SoundTouch to
+  stretch it, but an audio worklet node receives and emits 128 frames per render
+  quantum: the stretched surplus had nowhere to go and piled up inside the node
+  (5 s of audio after 20 s at 80 %). Hence the clicks and the drift, a jump of
+  the sound on every tempo change, and a silent end of song. The source is now
+  read at the tempo ratio in both directions and SoundTouch only restores the
+  pitch (`AudioEngine.computeParams`), as acceleration always did.
+- **Chords, lyrics and the beat pulse coincide with the music.** Three causes:
+  the chord grid was a fixed-tempo grid offset by `beat_offset` seconds, which
+  put a chord up to 0.7 beat early on a song whose tempo breathes (cells are
+  now the real beats of the beat grid); every display followed the position the
+  sources were reading, about 0.13 s ahead of what is heard (SoundTouch node
+  delay plus the device's output latency; they now read
+  `AudioEngine.heardPos()`, the Stage window included); and bar lines move to
+  the beat where the chords change when the detected downbeat is clearly off.
+- **The chord carousel shows the next chord at once.** It used to show the
+  current chord again until its second or third beat; it now looks for the next
+  different chord from the first beat.
+- **WebKit browsers (Safari, GNOME Web) no longer miss the audio deadline with
+  many stems.** The SoundTouch worklet takes turns computing ("burst
+  scheduling", 16 quanta of cushion, 43 ms) instead of every node computing in
+  the same quantum; other engines keep the original path. The macOS app already
+  had it.
+  `node tests/soundtouch_worklet_test.js` checks the output is unchanged.
+  (These four ported from the server edition, 2026-12-20.)
 - **Every request could end in a 500 after days of uptime.** The logging
   context swapped the process-wide log record factory on enter and put the
   previous one back on exit; two requests overlapping in two threads restored
