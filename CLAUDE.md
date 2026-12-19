@@ -59,6 +59,29 @@ payload on every request (`routes/poc_mixer.py: meta`), never to `stems_paths`
 and never to the mixer cache signature. Anything iterating `stems_paths`
 therefore never sees them.
 
+## Mixer engine: tempo, heard position, chord grid
+
+Same rules as the server edition (`static/js/poc/audio.js`, `static/js/mixer/chord-display.js`).
+
+- **SoundTouch's `tempo` parameter stays at 1.0, always** (`computeParams`). The source is
+  read at the tempo ratio (`playbackRate`), slower or faster, and SoundTouch only restores
+  the pitch (`pitch = musical pitch / playbackRate`; the metronome gets `1 / playbackRate`).
+  A worklet node receives and emits 128 frames per quantum: a time-stretch has nowhere to
+  put the difference (the former slow-down path piled it up in the node: clicks after
+  ~20 s, a jump on every tempo change, a silent end of song).
+- **WebKit gets `processorOptions.cushionQuanta = 16`** (`_stCushionQuanta()`), 0 elsewhere =
+  the original worklet path. Never edit `static/wasm/soundtouch-worklet.js` without running
+  `node tests/soundtouch_worklet_test.js`; a deadline problem cannot be seen in Chrome.
+- **`pos()` is what the sources are READING** and drives transport, loop and recording;
+  **`heardPos()` is what is being HEARD** (`pos()` minus `heardDelay()`: the SoundTouch
+  node's ~4,850 samples, the WebKit cushion, the device's output latency). Anything that
+  must coincide with the music on screen - chords, lyrics, the beat pulse, the Stage
+  window - reads `heardPos()`.
+- **Chord grid**: cell `i + pad` is the i-th REAL beat of `beat_times` (`_realToGridTime` /
+  `_gridToRealTime`); never subtract `beat_offset` seconds from the clock. `pad` puts the
+  first downbeat on a bar line, and `_barPhaseFromChords` moves the bar lines when the
+  chords clearly change on another beat.
+
 ## Madmom Compiled-Mode Fix
 
 When running as a compiled executable (PyInstaller/Nuitka), madmom cannot find its model files because `os.path.dirname(__file__)` resolves incorrectly. The fix in `core/madmom_chord_detector.py` detects frozen mode and patches `madmom.models.MODEL_PATH` at import time. Build scripts (`nuitka_build.py`, `stemtube-backend.spec`) include `madmom/models/` in the dist.
