@@ -108,6 +108,12 @@ delivered by the updater between 2.2.0 and this version.
   them first; MIDI tracks created later on a straightened copy are pulled onto
   its grid as well.
 
+### Added — count-in before the voice (ported from the server edition, 2026-12-20)
+- **4 3 2 1 before the voice comes back** (`LyricsCountdown` in `static/js/follow-scroll.js`,
+  Lyrics tab and full view). After an instrumental passage (6 s or 8 beats without a word,
+  intro included), a small translucent badge at the top of the lyrics counts on the four
+  beats before the first word, taken from the song's beat grid, so it follows the tempo.
+
 ### Added — live chart (ported from the server edition, 2026-12-20)
 - **Live chart: the whole song on one A4 page** (`core/live_chart.py`, `core/live_chart_pdf.py`).
   The "PDF" button of the Chords tab now gives it (`chart.pdf?layout=live`, the default); the
@@ -128,6 +134,13 @@ delivered by the updater between 2.2.0 and this version.
   analysed earlier need "Réanalyser" to get it.
 
 ### Fixed
+- **Lyrics (and chord grids) stopped following the song** after a manual scroll, after a visit
+  to another tab, or when leaving the full view (`FollowScroll`, `static/js/follow-scroll.js`;
+  ported from the server edition, 2026-12-20). The follow was paused by ANY scroll event the
+  helper had not caused, including the ones the browser fires when a tab is shown again or a
+  view resized, and stayed off until "Now" was pressed. A pause now needs a gesture (wheel,
+  touch, scrollbar, key); the follow comes back 5 s after the last one and at once when the
+  view is shown again. "Now" still resumes immediately.
 - **Chords named from the bass** (`core/chord_refiner.py`: `bass_track`, `name_over_bass`;
   ported from the server edition, 2026-12-20). The chord model hears the notes but not which
   one is at the bottom: on a D#m held over a bass walking down D#, C#, C, B (Portishead,
