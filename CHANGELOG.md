@@ -108,6 +108,25 @@ delivered by the updater between 2.2.0 and this version.
   them first; MIDI tracks created later on a straightened copy are pulled onto
   its grid as well.
 
+### Added — live chart (ported from the server edition, 2026-12-20)
+- **Live chart: the whole song on one A4 page** (`core/live_chart.py`, `core/live_chart_pdf.py`).
+  The "PDF" button of the Chords tab now gives it (`chart.pdf?layout=live`, the default); the
+  former export stays behind "PDF détaillé" (`layout=full`). One cell per bar, eight per row,
+  a coloured band per part (name, bars, ×N), large bold chords, a diagonal for two chords in a
+  bar, never a second page. The detection is cleaned for the stand: one chord per bar,
+  passing and pedal chords dropped, anticipations written on the next bar, repeats made to
+  agree, flats spelled from the key, a `?` on a doubtful bar. Parts come from the repetition
+  of the chords; a verse that returns with one or two different bars keeps its name with
+  those bars in yellow; a short closing loop is written once with "tourner N fois".
+  Tuned on one song so far: other songs get a first draft.
+- **Stem activity** (`core/stem_activity.py`): per beat, how loud each stem is against its
+  own loud passages, measured once and cached next to the stems (`analysis/activity.json`).
+  It tells where the song is sung and where an instrument takes a solo; the live chart
+  names its parts with it and, on a fine-stem extraction, names the soloing instrument.
+- **Chords under a solo are read without the soloist** (`_reread_solos` in
+  `core/chord_refiner.py`): the chord model otherwise follows the soloist's notes. Songs
+  analysed earlier need "Réanalyser" to get it.
+
 ### Fixed
 - **Chords named from the bass** (`core/chord_refiner.py`: `bass_track`, `name_over_bass`;
   ported from the server edition, 2026-12-20). The chord model hears the notes but not which
