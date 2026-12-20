@@ -109,6 +109,16 @@ delivered by the updater between 2.2.0 and this version.
   its grid as well.
 
 ### Fixed
+- **Chords named from the bass** (`core/chord_refiner.py`: `bass_track`, `name_over_bass`;
+  ported from the server edition, 2026-12-20). The chord model hears the notes but not which
+  one is at the bottom: on a D#m held over a bass walking down D#, C#, C, B (Portishead,
+  *Glory Box*) it answered D#m, **F#**, D#m6, B, with changes a beat late. The bass stem is
+  now read (YIN, one note per beat, kept when held for about a bar) and each chord named from
+  the note under it: `D#m/C#` when only the bass moves, `Cm7b5` for a D#m6 on C, `Am7` for a C
+  on A, `G/B` for a chord that sits on its third from end to end. Walking lines and root-fifth
+  patterns are ignored; a bar-long bass note may move a change onto a stronger beat, never
+  off it. Both chord names carry the slash bass and transposition moves it. Songs analysed
+  earlier need "Réanalyser" to get it.
 
 - **Slowing a song down no longer degrades after about twenty seconds.** The
   slow-down path played the source at normal speed and asked SoundTouch to
