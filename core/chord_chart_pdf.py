@@ -24,6 +24,7 @@ _FONT_CANDIDATES = [
     # macOS: Arial lives under Supplemental since Catalina; /Library/Fonts on older systems
     ('/System/Library/Fonts/Supplemental/Arial.ttf', '/System/Library/Fonts/Supplemental/Arial Bold.ttf'),
     ('/Library/Fonts/Arial.ttf', '/Library/Fonts/Arial Bold.ttf'),
+    ('/System/Library/Fonts/Supplemental/Arial.ttf', '/System/Library/Fonts/Supplemental/Arial Bold.ttf'),
 ]
 _fonts = None
 
