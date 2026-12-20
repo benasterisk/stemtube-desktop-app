@@ -1,0 +1,64 @@
+{
+  "notes": [
+    {
+      "id": 3,
+      "date": "2026-12-20",
+      "fr": {
+        "title": "Les mises à jour disent ce qu'elles apportent",
+        "items": [
+          "Après une mise à jour, une fenêtre résume ce qui a changé.",
+          "Les dernières nouveautés restent visibles dans Settings > Updates."
+        ]
+      },
+      "en": {
+        "title": "Updates now say what they bring",
+        "items": [
+          "After an update, a window sums up what changed.",
+          "The latest changes stay listed in Settings > Updates."
+        ]
+      }
+    },
+    {
+      "id": 2,
+      "date": "2026-12-20",
+      "fr": {
+        "title": "Paroles : décompte avant le chant, suivi fiable",
+        "items": [
+          "Un décompte 4 3 2 1 s'affiche avant la reprise du chant après un passage instrumental, en vue normale comme en plein écran, sans masquer les paroles.",
+          "Le défilement automatique des paroles reprend tout seul 5 secondes après un défilement à la main.",
+          "Il ne s'arrête plus quand on change d'onglet ou qu'on passe de la vue normale au plein écran."
+        ]
+      },
+      "en": {
+        "title": "Lyrics: count-in before the voice, reliable follow",
+        "items": [
+          "A 4 3 2 1 count-in shows before the voice comes back after an instrumental passage, in the normal view and in full screen, without hiding the lyrics.",
+          "The lyrics follow the song again by themselves 5 seconds after you scroll by hand.",
+          "The follow no longer stops when you switch tabs or go from the normal view to full screen."
+        ]
+      }
+    },
+    {
+      "id": 1,
+      "date": "2026-12-20",
+      "fr": {
+        "title": "Tempo ralenti, accords et grille live",
+        "items": [
+          "Ralentir le tempo ne provoque plus de décalage ni de bruits au bout de quelques secondes.",
+          "Les accords s'affichent en même temps que la musique, et le prochain accord apparaît dès le premier temps de l'accord en cours.",
+          "Les accords sont nommés d'après la basse (par exemple D#m/C#). Pour un morceau déjà analysé, relancer la détection des accords dans le mixeur.",
+          "Bouton PDF : la grille live, tout le morceau sur une page, une case par mesure (encore un premier jet sur certains morceaux). L'ancien export devient « PDF détaillé »."
+        ]
+      },
+      "en": {
+        "title": "Slowed-down tempo, chords and the live chart",
+        "items": [
+          "Slowing the tempo down no longer drifts or crackles after a few seconds.",
+          "Chords show in time with the music, and the next chord appears on the first beat of the current one.",
+          "Chords are named from the bass (for example D#m/C#). For a song analysed earlier, run the chord detection again in the mixer.",
+          "PDF button: the live chart, the whole song on one page, one cell per bar (still a first draft on some songs). The former export becomes \"PDF détaillé\"."
+        ]
+      }
+    }
+  ]
+}

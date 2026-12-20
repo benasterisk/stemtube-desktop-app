@@ -173,6 +173,8 @@ function renderUpdateStatus(st) {
             line.innerHTML = '<i class="fas fa-check-circle" style="color:#4caf7d;"></i> Automatic updates enabled.';
         }
     }
+    // What the latest updates brought (update-notes.js).
+    if (window.UpdateNotes) window.UpdateNotes.renderSettings(st);
 }
 
 function loadUpdateStatus() {
@@ -217,7 +219,8 @@ function wireUpdateCheck() {
                 if (result) {
                     result.style.display = 'block';
                     if (data.restart_required) {
-                        result.innerHTML = '<span style="color:#4caf7d;">Update installed — restart StemTube to load it.</span>';
+                        result.innerHTML = '<span style="color:#4caf7d;">Update installed — restart StemTube to load it.</span>' +
+                            (window.UpdateNotes ? window.UpdateNotes.summaryHtml(data.status.unseen_notes) : '');
                     } else if (data.status && data.status.last_phase === 'error') {
                         result.innerHTML = '<span style="color:#e8943a;">' +
                             escapeUpdateText(data.status.last_message || 'The update was not applied.') + '</span>';

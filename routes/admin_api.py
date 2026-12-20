@@ -740,3 +740,16 @@ def check_updates_now():
     except Exception as e:
         logger.error(f"manual update check failed: {e}")
         return jsonify({'success': False, 'error': str(e)}), 500
+
+
+@admin_api_bp.route('/api/admin/update-notes-seen', methods=['POST'])
+@api_login_required
+def update_notes_seen():
+    """The "what's new" window was closed: its entries are not shown again."""
+    try:
+        from core.updater import mark_notes_seen
+        mark_notes_seen()
+        return jsonify({'success': True})
+    except Exception as e:
+        logger.error(f"could not record the update notes as read: {e}")
+        return jsonify({'success': False, 'error': str(e)}), 500
