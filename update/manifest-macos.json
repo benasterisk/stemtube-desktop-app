@@ -5,96 +5,195 @@
   "also_from": [
     "b6cffa8",
     "99997b8",
-    "ca7787b"
+    "ca7787b",
+    "84425c8"
   ],
-  "target_commit": "84425c8",
-  "target_time": 1797777143,
+  "target_commit": "747a357",
+  "target_time": 1797802489,
   "restart_required": true,
   "files": [
     {
       "path": "core/chord_chart.py",
       "status": "M",
       "sha256": "b599bf20afa50ad037240bde28f3416c0d8dcf10b2b145d3525e96424111a98b",
-      "url": "https://raw.githubusercontent.com/benasterisk/stemtube-desktop-app/84425c8/core/chord_chart.py"
+      "url": "https://raw.githubusercontent.com/benasterisk/stemtube-desktop-app/747a357/core/chord_chart.py"
     },
     {
       "path": "core/chord_chart_pdf.py",
       "status": "M",
       "sha256": "834a7f6c4d5a779a1c7f6e814bc334f18ee1f2a8b94d85ca27c6c544fffce2aa",
-      "url": "https://raw.githubusercontent.com/benasterisk/stemtube-desktop-app/84425c8/core/chord_chart_pdf.py"
+      "url": "https://raw.githubusercontent.com/benasterisk/stemtube-desktop-app/747a357/core/chord_chart_pdf.py"
     },
     {
       "path": "core/chord_refiner.py",
       "status": "M",
       "sha256": "da4122e4757792dc29062048978e0d80d4cb53087ec15b248d7909762be5f7c9",
-      "url": "https://raw.githubusercontent.com/benasterisk/stemtube-desktop-app/84425c8/core/chord_refiner.py"
+      "url": "https://raw.githubusercontent.com/benasterisk/stemtube-desktop-app/747a357/core/chord_refiner.py"
     },
     {
       "path": "core/live_chart.py",
       "status": "A",
       "sha256": "0c15ca38e900894d351740e8b35f82b9d642f58e7ace62be8cca72228f51608e",
-      "url": "https://raw.githubusercontent.com/benasterisk/stemtube-desktop-app/84425c8/core/live_chart.py"
+      "url": "https://raw.githubusercontent.com/benasterisk/stemtube-desktop-app/747a357/core/live_chart.py"
     },
     {
       "path": "core/live_chart_pdf.py",
       "status": "A",
       "sha256": "64f9a851c43da1768def5042ef703c75a1e8657ecb9bccbf4c5a5cf63a4a832f",
-      "url": "https://raw.githubusercontent.com/benasterisk/stemtube-desktop-app/84425c8/core/live_chart_pdf.py"
+      "url": "https://raw.githubusercontent.com/benasterisk/stemtube-desktop-app/747a357/core/live_chart_pdf.py"
     },
     {
       "path": "core/stem_activity.py",
       "status": "A",
       "sha256": "8f0e3a8453221ab7de5dc1ebdffdfb4500d8ca327fe7d20ca0cf88af71f7fefe",
-      "url": "https://raw.githubusercontent.com/benasterisk/stemtube-desktop-app/84425c8/core/stem_activity.py"
+      "url": "https://raw.githubusercontent.com/benasterisk/stemtube-desktop-app/747a357/core/stem_activity.py"
+    },
+    {
+      "path": "core/updater.py",
+      "status": "M",
+      "sha256": "5a0c076ce376397b7a969ebe010366b8f0d5c7c395579e80b8e621effa7e1435",
+      "url": "https://raw.githubusercontent.com/benasterisk/stemtube-desktop-app/747a357/core/updater.py"
+    },
+    {
+      "path": "routes/admin_api.py",
+      "status": "M",
+      "sha256": "635e1ffd9f81ebd7f2a4249e31c37793a76606d85fad3b7df2426e978c7e3539",
+      "url": "https://raw.githubusercontent.com/benasterisk/stemtube-desktop-app/747a357/routes/admin_api.py"
     },
     {
       "path": "routes/media.py",
       "status": "M",
       "sha256": "ed1ef7da876b6cb61815edd0bdb3e8f47c916fa884c0a429ba33bed4df2c874b",
-      "url": "https://raw.githubusercontent.com/benasterisk/stemtube-desktop-app/84425c8/routes/media.py"
+      "url": "https://raw.githubusercontent.com/benasterisk/stemtube-desktop-app/747a357/routes/media.py"
+    },
+    {
+      "path": "static/js/app-utils.js",
+      "status": "M",
+      "sha256": "4b109066f98d488952841181c59176c3d274d5eb0590296ecffd2f7d35c73cde",
+      "url": "https://raw.githubusercontent.com/benasterisk/stemtube-desktop-app/747a357/static/js/app-utils.js"
     },
     {
       "path": "static/js/follow-scroll.js",
       "status": "M",
       "sha256": "512564a3e245507eeb3b81cf23bdcec75a733741003fa71141b883bfddcbc3e0",
-      "url": "https://raw.githubusercontent.com/benasterisk/stemtube-desktop-app/84425c8/static/js/follow-scroll.js"
+      "url": "https://raw.githubusercontent.com/benasterisk/stemtube-desktop-app/747a357/static/js/follow-scroll.js"
     },
     {
       "path": "static/js/mixer/chord-display.js",
       "status": "M",
       "sha256": "f378efabb95b5a8c9afe69c83ad723529687ecccb02a8bdb983e188b2b272a6c",
-      "url": "https://raw.githubusercontent.com/benasterisk/stemtube-desktop-app/84425c8/static/js/mixer/chord-display.js"
+      "url": "https://raw.githubusercontent.com/benasterisk/stemtube-desktop-app/747a357/static/js/mixer/chord-display.js"
     },
     {
       "path": "static/js/mixer/karaoke-display.js",
       "status": "M",
       "sha256": "f8a3a107164f23bddd457a54e11f6e001f6c590bc9fecbbe3c69a61194e4b5a3",
-      "url": "https://raw.githubusercontent.com/benasterisk/stemtube-desktop-app/84425c8/static/js/mixer/karaoke-display.js"
+      "url": "https://raw.githubusercontent.com/benasterisk/stemtube-desktop-app/747a357/static/js/mixer/karaoke-display.js"
     },
     {
       "path": "static/js/mixer/stage-window.js",
       "status": "M",
       "sha256": "377468da0b52e0c75f248cea56f9bbb962668302ad887e818d08162d30a5b411",
-      "url": "https://raw.githubusercontent.com/benasterisk/stemtube-desktop-app/84425c8/static/js/mixer/stage-window.js"
+      "url": "https://raw.githubusercontent.com/benasterisk/stemtube-desktop-app/747a357/static/js/mixer/stage-window.js"
     },
     {
       "path": "static/js/poc/audio.js",
       "status": "M",
       "sha256": "216b791f2a93b6b21c2c9a571e377ac9d9cc07f968d93cc020b3108619648646",
-      "url": "https://raw.githubusercontent.com/benasterisk/stemtube-desktop-app/84425c8/static/js/poc/audio.js"
+      "url": "https://raw.githubusercontent.com/benasterisk/stemtube-desktop-app/747a357/static/js/poc/audio.js"
     },
     {
       "path": "static/js/poc/main.js",
       "status": "M",
       "sha256": "ff0d180a291c36232e949d349d240e70d0d799c70fe610c15b0f77d523421dca",
-      "url": "https://raw.githubusercontent.com/benasterisk/stemtube-desktop-app/84425c8/static/js/poc/main.js"
+      "url": "https://raw.githubusercontent.com/benasterisk/stemtube-desktop-app/747a357/static/js/poc/main.js"
+    },
+    {
+      "path": "static/js/update-notes.js",
+      "status": "A",
+      "sha256": "6861a6d246ae9cc2683bb5f0a7b58fa46ccced81477e1e091c7a776c05e70ee4",
+      "url": "https://raw.githubusercontent.com/benasterisk/stemtube-desktop-app/747a357/static/js/update-notes.js"
+    },
+    {
+      "path": "static/update-notes.json",
+      "status": "A",
+      "sha256": "da14dcbd5192c4b9775ce92e8ac10d6a7a3223373f6f2a9b9dbac213561af84d",
+      "url": "https://raw.githubusercontent.com/benasterisk/stemtube-desktop-app/747a357/static/update-notes.json"
+    },
+    {
+      "path": "templates/index.html",
+      "status": "M",
+      "sha256": "d9da98cea6976e3afb1276b0cd84fcb4cc2cdb93ac01124e3685352c061d0711",
+      "url": "https://raw.githubusercontent.com/benasterisk/stemtube-desktop-app/747a357/templates/index.html"
     },
     {
       "path": "templates/mixer.html",
       "status": "M",
       "sha256": "77a2668406b10fa65ffe13e8e4517a718ce7bfb8044eeafbe6b1e2061736b821",
-      "url": "https://raw.githubusercontent.com/benasterisk/stemtube-desktop-app/84425c8/templates/mixer.html"
+      "url": "https://raw.githubusercontent.com/benasterisk/stemtube-desktop-app/747a357/templates/mixer.html"
     }
   ],
-  "pip_installs": []
+  "pip_installs": [],
+  "notes": [
+    {
+      "id": 3,
+      "date": "2026-12-20",
+      "fr": {
+        "title": "Les mises \u00e0 jour disent ce qu'elles apportent",
+        "items": [
+          "Apr\u00e8s une mise \u00e0 jour, une fen\u00eatre r\u00e9sume ce qui a chang\u00e9.",
+          "Les derni\u00e8res nouveaut\u00e9s restent visibles dans Settings > Updates."
+        ]
+      },
+      "en": {
+        "title": "Updates now say what they bring",
+        "items": [
+          "After an update, a window sums up what changed.",
+          "The latest changes stay listed in Settings > Updates."
+        ]
+      }
+    },
+    {
+      "id": 2,
+      "date": "2026-12-20",
+      "fr": {
+        "title": "Paroles : d\u00e9compte avant le chant, suivi fiable",
+        "items": [
+          "Un d\u00e9compte 4 3 2 1 s'affiche avant la reprise du chant apr\u00e8s un passage instrumental, en vue normale comme en plein \u00e9cran, sans masquer les paroles.",
+          "Le d\u00e9filement automatique des paroles reprend tout seul 5 secondes apr\u00e8s un d\u00e9filement \u00e0 la main.",
+          "Il ne s'arr\u00eate plus quand on change d'onglet ou qu'on passe de la vue normale au plein \u00e9cran."
+        ]
+      },
+      "en": {
+        "title": "Lyrics: count-in before the voice, reliable follow",
+        "items": [
+          "A 4 3 2 1 count-in shows before the voice comes back after an instrumental passage, in the normal view and in full screen, without hiding the lyrics.",
+          "The lyrics follow the song again by themselves 5 seconds after you scroll by hand.",
+          "The follow no longer stops when you switch tabs or go from the normal view to full screen."
+        ]
+      }
+    },
+    {
+      "id": 1,
+      "date": "2026-12-20",
+      "fr": {
+        "title": "Tempo ralenti, accords et grille live",
+        "items": [
+          "Ralentir le tempo ne provoque plus de d\u00e9calage ni de bruits au bout de quelques secondes.",
+          "Les accords s'affichent en m\u00eame temps que la musique, et le prochain accord appara\u00eet d\u00e8s le premier temps de l'accord en cours.",
+          "Les accords sont nomm\u00e9s d'apr\u00e8s la basse (par exemple D#m/C#). Pour un morceau d\u00e9j\u00e0 analys\u00e9, relancer la d\u00e9tection des accords dans le mixeur.",
+          "Bouton PDF : la grille live, tout le morceau sur une page, une case par mesure (encore un premier jet sur certains morceaux). L'ancien export devient \u00ab PDF d\u00e9taill\u00e9 \u00bb."
+        ]
+      },
+      "en": {
+        "title": "Slowed-down tempo, chords and the live chart",
+        "items": [
+          "Slowing the tempo down no longer drifts or crackles after a few seconds.",
+          "Chords show in time with the music, and the next chord appears on the first beat of the current one.",
+          "Chords are named from the bass (for example D#m/C#). For a song analysed earlier, run the chord detection again in the mixer.",
+          "PDF button: the live chart, the whole song on one page, one cell per bar (still a first draft on some songs). The former export becomes \"PDF d\u00e9taill\u00e9\"."
+        ]
+      }
+    }
+  ]
 }
