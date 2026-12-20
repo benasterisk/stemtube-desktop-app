@@ -19,6 +19,13 @@ What it produces (see core/updater.py for the consuming contract):
                          from the diff of update/deps.json (never from shell)
   - restart_required   : true if any .py/core/routes/templates/external touched,
                          or if pip_installs is non-empty
+  - notes[]            : what the update brings, in words: the entries of
+                         static/update-notes.json at the target commit. That
+                         file is written by hand at each delivery and shipped
+                         with the code; the app shows its new entries after the
+                         update (core/updater.py: load_notes). A manifest that
+                         replaces another one must come with a new entry, or
+                         with --no-notes for an update nobody will notice.
 
 Only files under the app's runtime tree are patchable; build-only paths are
 excluded (see EXCLUDE_PREFIXES).
@@ -38,6 +45,9 @@ RAW_BASE_FALLBACK = {
 }
 
 MIN_ENGINE_VERSION = 1
+
+# What the updates bring, in words (see the module docstring).
+NOTES_PATH = "static/update-notes.json"
 
 # Paths that must NEVER be hot-patched (build-only, native, or the AppImage/Tauri
 # shell). A change to any of these means a full release, not an update.
@@ -124,6 +134,46 @@ def deps_at(commit):
         return set()
 
 
+def notes_at(commit):
+    """Entries of the notes file at a commit, newest first; [] when it has none.
+
+    Read as UTF-8 bytes: the entries carry accents, and git's text output would
+    be decoded with the console code page on Windows.
+    """
+    try:
+        # stderr silenced: a commit from before the notes existed is expected.
+        raw = subprocess.check_output(["git", "show", f"{commit}:{NOTES_PATH}"],
+                                      stderr=subprocess.DEVNULL)
+    except subprocess.CalledProcessError:
+        return []
+    entries = json.loads(raw.decode("utf-8")).get("notes") or []
+    previous = None
+    for entry in entries:
+        ident = entry.get("id")
+        if not isinstance(ident, int) or (previous is not None and ident >= previous):
+            sys.exit(f"{NOTES_PATH}: entries need a whole-number 'id', newest "
+                     f"first (found {ident!r} after {previous!r})")
+        previous = ident
+        if not entry.get("date"):
+            sys.exit(f"{NOTES_PATH}: entry {ident} has no 'date'")
+        texts = [entry.get(lang) for lang in ("fr", "en") if entry.get(lang)]
+        if not texts:
+            sys.exit(f"{NOTES_PATH}: entry {ident} has neither 'fr' nor 'en'")
+        for text in texts:
+            if not text.get("title") or not text.get("items"):
+                sys.exit(f"{NOTES_PATH}: entry {ident} needs a 'title' and 'items'")
+    return entries
+
+
+def replaced_target(out_path):
+    """Target commit of the manifest about to be overwritten, or None."""
+    try:
+        with open(out_path, "r", encoding="utf-8") as f:
+            return json.load(f).get("target_commit") or None
+    except (OSError, ValueError):
+        return None
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("base_commit")
@@ -135,7 +185,21 @@ def main():
              "target of a manifest already published. Repeatable. Without it, "
              "installs that took the previous update are stranded: their "
              "recorded commit is that previous target, not this base.")
+    ap.add_argument(
+        "--no-notes", action="store_true",
+        help=f"Publish without a new entry in {NOTES_PATH}. Only for an update "
+             "the user cannot notice; otherwise write what it brings.")
     args = ap.parse_args()
+    try:
+        # The notes are printed back below: a console that cannot show one of
+        # their characters must not stop the manifest from being written. Piped
+        # output is UTF-8, so the accents survive a capture.
+        if sys.stdout.isatty():
+            sys.stdout.reconfigure(errors="replace")
+        else:
+            sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    except Exception:
+        pass
 
     base = git("rev-parse", "--short=7", args.base_commit)
     target = git("rev-parse", "--short=7", args.target_commit)
@@ -173,6 +237,23 @@ def main():
     # new pure pip deps between base and target
     added_deps = sorted(deps_at(args.target_commit) - deps_at(args.base_commit))
 
+    # What the update brings, in words. A manifest that replaces another one
+    # delivers something: it must say what, in a new entry.
+    notes = notes_at(args.target_commit)
+    before = replaced_target(args.out)
+    already_told = 0
+    if before and before != target:
+        try:
+            earlier = notes_at(before)
+            already_told = earlier[0]["id"] if earlier else 0
+        except subprocess.CalledProcessError:
+            already_told = 0
+    new_notes = [n for n in notes if n["id"] > already_told]
+    if before and before != target and not new_notes and not args.no_notes:
+        sys.exit(f"No new entry in {NOTES_PATH} since {before}: write what this "
+                 f"update brings (newest first, next id), commit it, then run "
+                 f"this again. For an update nobody will notice: --no-notes.")
+
     manifest = {
         "edition": edition,
         "min_engine_version": MIN_ENGINE_VERSION,
@@ -182,6 +263,7 @@ def main():
         "restart_required": bool(any_restart or added_deps),
         "files": files,
         "pip_installs": added_deps,
+        "notes": notes,
     }
 
     with open(args.out, "w", encoding="utf-8") as f:
@@ -195,6 +277,17 @@ def main():
         print(f"  new deps: {added_deps}")
     for e in files:
         print(f"  {e['status']}  {e['path']}")
+    if before == target:
+        print("Same target as the manifest replaced: notes unchanged.")
+    elif new_notes:
+        print("What users will read after this update:")
+        for n in new_notes:
+            text = n.get("fr") or n.get("en")
+            print(f"  [{n['id']}] {n['date']}  {text['title']}")
+            for item in text["items"]:
+                print(f"       - {item}")
+    else:
+        print("No note for the user in this update (--no-notes).")
 
 
 if __name__ == "__main__":

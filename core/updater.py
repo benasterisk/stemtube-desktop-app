@@ -19,6 +19,11 @@ Design constraints (see SPEC_AUTO_UPDATER_StemTube.md):
     a failure aborts without partial application.
   * Never runs during a demucs sub-process invocation, and never twice per
     process (env sentinel), mirroring the existing GPU-restart guard.
+  * What an update brings is told in words: static/update-notes.json, written
+    by hand at each delivery and shipped like any other file, so an install
+    always holds the notes of the code it runs. The entries the user has not
+    read yet are announced once after the restart (load_notes, _unseen_notes,
+    mark_notes_seen; state key notes_seen).
 
 This module has NO third-party dependencies (stdlib only) so it can run before
 the app's environment is fully set up.
@@ -45,6 +50,10 @@ _MANIFEST_URLS = {
     "standard": "https://raw.githubusercontent.com/benasterisk/stemtube-desktop-app/main/update/manifest.json",
     "friend":   "https://raw.githubusercontent.com/benasterisk/stemtube-desktop-friend/main/update/manifest.json",
 }
+
+# What the updates brought, in words, newest first. Lives in the patched tree.
+_NOTES_FILE = ("static", "update-notes.json")
+_NOTES_LISTED = 5   # how many entries the Settings panel lists
 
 _ENV_SENTINEL = "_STEMTUBE_UPDATE_DONE"
 _HTTP_TIMEOUT = 15
@@ -113,6 +122,44 @@ def _local_commit(state):
     if state.get("base_commit"):
         return state["base_commit"]
     return None
+
+
+def load_notes():
+    """What the recent updates brought, newest first; [] when there is none.
+
+    Each entry: {"id": whole number, "date": "YYYY-MM-DD", "fr": {"title",
+    "items": [...]}, "en": {...}}. The file comes with the code, so this is
+    always the list for the version on disk - also right after an update was
+    applied and before the restart.
+    """
+    try:
+        with open(os.path.join(_backend_root(), *_NOTES_FILE), "r", encoding="utf-8") as f:
+            entries = json.load(f).get("notes") or []
+        good = [e for e in entries
+                if isinstance(e, dict) and isinstance(e.get("id"), int)]
+        good.sort(key=lambda e: e["id"], reverse=True)
+        return good
+    except Exception:
+        return []
+
+
+def _unseen_notes(state, notes):
+    """The entries this user has not been shown yet."""
+    seen = state.get("notes_seen")
+    if isinstance(seen, int):
+        return [e for e in notes if e["id"] > seen]
+    # Nothing recorded yet. An install that took an update is shown the recent
+    # entries once: the update that brought the notes was applied by an updater
+    # that knew nothing of them. A fresh install has nothing to announce.
+    return notes[:_NOTES_LISTED] if state.get("applied_commit") else []
+
+
+def mark_notes_seen():
+    """The user closed the "what's new" window: do not show these again."""
+    state = _load_state()
+    notes = load_notes()
+    state["notes_seen"] = notes[0]["id"] if notes else 0
+    _save_state(state)
 
 
 def _log(msg):
@@ -205,6 +252,10 @@ def get_status():
         info["auto_check"] = get_setting("auto_check_updates", True) is not False
     except Exception:
         pass
+    # What the updates brought: the latest entries, and those not read yet.
+    notes = load_notes()
+    info["notes"] = notes[:_NOTES_LISTED]
+    info["unseen_notes"] = _unseen_notes(state, notes)
     # The last run's phase/message, if it left one behind.
     try:
         with open(_status_path(), "r", encoding="utf-8") as f:
@@ -349,6 +400,15 @@ def _run(state, now):
     root = _backend_root()
     _log(f"update available: {local or '(fresh)'} -> {target} "
          f"({len(files)} file(s), {len(pip_installs)} dep(s))")
+
+    # A fresh install has never announced anything, and the notes it came with
+    # are not news: mark them as read before the files change, so that only the
+    # entries this update adds are announced. Saved with the new commit, i.e.
+    # only if the update goes through. (An install that already took an update
+    # and has no mark still owes the user its recent entries: leave it.)
+    if not isinstance(state.get("notes_seen"), int) and not state.get("applied_commit"):
+        held = load_notes()
+        state["notes_seen"] = held[0]["id"] if held else 0
 
     # ── 1. download + verify EVERYTHING into a staging dir before touching root
     staging = tempfile.mkdtemp(prefix="stemtube-update-")

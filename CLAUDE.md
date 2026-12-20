@@ -84,6 +84,27 @@ Same rules as the server edition (`static/js/poc/audio.js`, `static/js/mixer/cho
   first downbeat on a bar line, and `_barPhaseFromChords` moves the bar lines when the
   chords clearly change on another beat.
 
+## In-app updater: what an update brings
+
+`static/update-notes.json` tells the user, in words, what each delivery brings. Entries are
+newest first: `{"id": next whole number, "date": "YYYY-MM-DD", "fr": {"title", "items": [...]},
+"en": {...}}`. The file ships with the code like any other, so an install always holds the
+notes of the code it runs.
+
+- **Every delivery adds an entry**, committed with the change and before the manifest is
+  generated. `tools/gen_manifest.py` copies the entries into the manifest (`notes`) and
+  refuses to replace a manifest when the notes have no newer id than at the previous target
+  (`--no-notes` only for an update nobody can notice). Write for the person who uses the app:
+  what changes for them, no file or function names.
+- `core/updater.py`: `load_notes()` reads the file on disk; `get_status()` returns `notes`
+  (the latest 5) and `unseen_notes` (ids above the state key `notes_seen`). An install that
+  took an update and has no mark is shown the recent entries once; a fresh install is shown
+  none, and marks the entries it came with as read when it takes its first update.
+- `static/js/update-notes.js` (loaded by `index.html`): the window shown when the app opens
+  with unread entries (closing it posts `/api/admin/update-notes-seen`), the list in
+  Settings > Updates, the summary under "Check for updates". French or English from the
+  browser language.
+
 ## Madmom Compiled-Mode Fix
 
 When running as a compiled executable (PyInstaller/Nuitka), madmom cannot find its model files because `os.path.dirname(__file__)` resolves incorrectly. The fix in `core/madmom_chord_detector.py` detects frozen mode and patches `madmom.models.MODEL_PATH` at import time. Build scripts (`nuitka_build.py`, `stemtube-backend.spec`) include `madmom/models/` in the dist.

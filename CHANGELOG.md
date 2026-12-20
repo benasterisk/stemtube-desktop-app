@@ -108,6 +108,16 @@ delivered by the updater between 2.2.0 and this version.
   them first; MIDI tracks created later on a straightened copy are pulled onto
   its grid as well.
 
+### Added — updates say what they bring (2026-12-20)
+- **A summary of each update** (`static/update-notes.json`, `static/js/update-notes.js`). The
+  updater used to replace files and restart without a word. Each delivery now comes with an
+  entry written by hand (title and a few lines, French and English); when the app opens
+  after an update, a window lists the entries not read yet, and Settings > Updates keeps the
+  latest ones. "Check for updates" shows what it has just installed.
+- **No delivery without its summary**: `tools/gen_manifest.py` copies the entries into the
+  manifest (`notes`) and refuses to replace a manifest when no entry was added since the
+  previous one (`--no-notes` for an update nobody can notice).
+
 ### Added — count-in before the voice (ported from the server edition, 2026-12-20)
 - **4 3 2 1 before the voice comes back** (`LyricsCountdown` in `static/js/follow-scroll.js`,
   Lyrics tab and full view). After an instrumental passage (6 s or 8 beats without a word,
