@@ -31,35 +31,35 @@
         modal.innerHTML = `
             <div class="modal-content">
                 <div class="modal-header">
-                    <h2>Remix automatique</h2>
+                    <h2>Auto remix</h2>
                     <span class="close-button" id="autoRemixClose">&times;</span>
                 </div>
                 <div class="modal-body">
                     <div class="audio-info">
                         <h3 id="autoRemixTitle"></h3>
-                        <p>Crée une copie du morceau avec des pistes nettoyées, équilibrées et
-                           mixées dans le style choisi. L'original n'est pas modifié. La copie
-                           s'ouvre dans le mixer avec tous les réglages habituels (volumes,
-                           tempo, tonalité).</p>
+                        <p>Creates a copy of the song with tracks that are cleaned, balanced and
+                           mixed in the chosen style. The original is not modified. The copy
+                           opens in the mixer with all the usual controls (volumes, tempo,
+                           key).</p>
                     </div>
                     <div class="extraction-options">
                         <div class="option-item">
-                            <label for="autoRemixStyle">Style de mixage :</label>
+                            <label for="autoRemixStyle">Mixing style:</label>
                             <select id="autoRemixStyle" class="stem-model-select"></select>
                         </div>
                         <div class="option-item">
                             <div class="two-stem-mode">
                                 <input type="checkbox" id="autoRemixDry">
-                                <label for="autoRemixDry">Assécher la voix (retire le son de la pièce ;
-                                    modèle de 118 Mo téléchargé au premier usage, lent sans GPU)</label>
+                                <label for="autoRemixDry">Dry the vocals (removes the sound of the room;
+                                    118 MB model downloaded on first use, slow without a GPU)</label>
                             </div>
                         </div>
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button class="item-button" id="autoRemixCancel">Annuler</button>
+                    <button class="item-button" id="autoRemixCancel">Cancel</button>
                     <button class="item-button extract-button" id="autoRemixStart">
-                        <i class="fas fa-magic"></i> Lancer le remix</button>
+                        <i class="fas fa-magic"></i> Start the remix</button>
                 </div>
             </div>`;
         document.body.appendChild(modal);
@@ -76,7 +76,7 @@
         try {
             opts = await loadOptions();
         } catch (e) {
-            toast('Remix automatique indisponible : ' + e.message, 'error');
+            toast('Auto remix unavailable: ' + e.message, 'error');
             return;
         }
         const modal = ensureModal();
@@ -113,10 +113,10 @@
             const data = await r.json().catch(() => ({}));
             if (!r.ok) throw new Error(data.error || ('HTTP ' + r.status));
             running[id] = true;
-            setProgress(id, 0, 'Démarrage');
-            toast('Remix automatique lancé : ' + (current.title || ''), 'info');
+            setProgress(id, 0, 'Starting');
+            toast('Auto remix started: ' + (current.title || ''), 'info');
         } catch (e) {
-            toast('Remix automatique : ' + e.message, 'error');
+            toast('Auto remix: ' + e.message, 'error');
         }
     }
 
@@ -138,7 +138,7 @@
         if (!btn) return;
         btn.disabled = false;
         btn.innerHTML = '<i class="fas fa-magic"></i>';
-        btn.title = 'Remix automatique (crée une copie mixée dans un style)';
+        btn.title = 'Auto remix (creates a copy mixed in a style)';
     }
 
     // Called by updateExtractButton() for every extracted song of the library.
@@ -150,7 +150,7 @@
         const btn = document.createElement('button');
         btn.className = 'item-button autoremix-button';
         btn.dataset.downloadId = ds.downloadId;
-        btn.title = 'Remix automatique (crée une copie mixée dans un style)';
+        btn.title = 'Auto remix (creates a copy mixed in a style)';
         btn.innerHTML = '<i class="fas fa-magic"></i>';
         btn.addEventListener('click', () => openDialog(ds));
         const anchor = parent.querySelector('.reextract-button') || mixerButton;
@@ -169,25 +169,25 @@
         });
         socket.on('automix_complete', (d) => {
             resetButton(d.source_download_id);
-            toast('Remix prêt : ' + d.title, 'success');
+            toast('Remix ready: ' + d.title, 'success');
             if (typeof loadDownloads === 'function') loadDownloads();
             if (typeof loadExtractions === 'function') loadExtractions();
         });
         // A song straightened from the mixer (quantize) is a new library entry too.
         socket.on('retime_complete', (d) => {
-            toast('Morceau recalé : ' + d.title, 'success');
+            toast('Song retimed: ' + d.title, 'success');
             if (typeof loadDownloads === 'function') loadDownloads();
             if (typeof loadExtractions === 'function') loadExtractions();
         });
         // A pre-mix made in the mixer from the tracks that play is a new library entry too.
         socket.on('premix_complete', (d) => {
-            toast('Pré-mix prêt : ' + d.title, 'success');
+            toast('Pre-mix ready: ' + d.title, 'success');
             if (typeof loadDownloads === 'function') loadDownloads();
             if (typeof loadExtractions === 'function') loadExtractions();
         });
         socket.on('automix_error', (d) => {
             resetButton(d.download_id);
-            toast('Remix automatique : ' + d.error, 'error');
+            toast('Auto remix: ' + d.error, 'error');
         });
     }
 

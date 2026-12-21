@@ -179,7 +179,7 @@ function addReextractButton(mixerButton) {
     if (!ds.downloadId) return;
     const btn = document.createElement('button');
     btn.className = 'item-button reextract-button';
-    btn.title = 'Ré-extraire avec un autre modèle (remplace les stems actuels)';
+    btn.title = 'Re-extract with another model (replaces the current stems)';
     btn.innerHTML = '<i class="fas fa-redo"></i>';
     btn.addEventListener('click', () => {
         openExtractionModal(ds.downloadId, ds.title, ds.filePath, ds.videoId);
@@ -256,7 +256,7 @@ function updateModelDescription() {
         'htdemucs_6s': 'Advanced 6-stem separation (vocals, drums, bass, guitar, piano, other)',
         'mdx_extra': 'MDX model with enhanced vocal separation capabilities',
         'mdx_extra_q': 'Optimized MDX model requiring diffq package (currently unavailable on Windows)',
-        'mvsep_mega_fine': "Separation fine en 17 stems (Demucs 6 stems, puis MVSep Mega decoupe chaque stem) : chant principal/choeurs, batterie separee par DrumSep en kick/caisse claire/toms/cymbales (charleston inclus dans les cymbales), guitare electrique/acoustique, piano, orgue, synthe, cuivres, bois, cordes. Les stems non coches sont regroupes dans « Other ». GPU NVIDIA (CUDA) requis, environ 1 a 2 min par morceau."
+        'mvsep_mega_fine': 'Fine separation (Demucs 6-stem, then MVSep Mega splits each stem): lead/backing vocals, drums split by DrumSep into kick/snare/toms/cymbals (hi-hat included in cymbals), electric/acoustic guitar, piano, organ, synth, brass, winds, strings. Unchecked stems go into "Other". CUDA GPU required, ~1-2 min per song.'
     };
 
     // Update the description
@@ -308,8 +308,8 @@ function updateMegaGpuWarning() {
         } else {
             warningElement.style.color = '#67c23a';
             warningElement.textContent =
-                `GPU pret : ${status.free_gb} Go libres sur ${status.total_gb} Go `
-                + `(${status.needed_gb} Go necessaires).`;
+                `GPU ready: ${status.free_gb} GB free out of ${status.total_gb} GB `
+                + `(${status.needed_gb} GB needed).`;
             warningElement.style.display = 'block';
         }
     });
@@ -393,9 +393,9 @@ function startExtraction() {
         fetchMegaGpuStatus(true).then(status => {
             if (status && status.available === false) {
                 alert(status.reason
-                    || "Desole, votre carte graphique ne dispose pas d'assez de memoire "
-                     + "pour ce niveau de separation. Veuillez choisir un modele de "
-                     + "separation moins exigeant.");
+                    || "Sorry, your graphics card does not have enough memory "
+                     + "for this separation level. Please choose a less demanding "
+                     + "separation model.");
                 return;
             }
             if (status && status.reason) {

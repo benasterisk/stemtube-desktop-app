@@ -14,8 +14,8 @@ const MidiEditor = {
   undo: [], _drag: null, _raf: 0, _timer: null, _saving: false, _again: false, _lines: null,
 
   DRUM_KEYS: [49, 51, 46, 42, 48, 45, 43, 38, 36],
-  DRUM_NAMES: { 36: "Grosse caisse", 38: "Caisse claire", 42: "Charley fermé", 46: "Charley ouvert",
-                49: "Crash", 51: "Ride", 43: "Tom basse", 45: "Tom médium", 48: "Tom aigu" },
+  DRUM_NAMES: { 36: "Kick", 38: "Snare", 42: "Closed hi-hat", 46: "Open hi-hat",
+                49: "Crash", 51: "Ride", 43: "Low tom", 45: "Mid tom", 48: "High tom" },
   DIV: { "1/4": 1, "1/8": 2, "1/16": 4, "1/8T": 3, "1/16T": 6 },
   NOTE_NAMES: ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"],
 
@@ -31,26 +31,26 @@ const MidiEditor = {
       <div class="me-bar">
         <b class="me-title"></b>
         <span class="me-sep"></span>
-        <button data-tool="select" class="on" title="Sélectionner, déplacer, étirer (double-clic : ajouter une note)">Sélection</button>
-        <button data-tool="draw" title="Cliquer pour ajouter des notes">Crayon</button>
+        <button data-tool="select" class="on" title="Select, move, stretch (double-click: add a note)">Select</button>
+        <button data-tool="draw" title="Click to add notes">Pencil</button>
         <span class="me-sep"></span>
-        <label>Grille
+        <label>Grid
           <select class="me-div">
-            <option value="1/4">noire</option><option value="1/8">croche</option>
-            <option value="1/16" selected>double croche</option>
-            <option value="1/8T">triolet de croches</option><option value="1/16T">triolet de doubles</option>
-            <option value="off">libre</option>
+            <option value="1/4">quarter note</option><option value="1/8">eighth note</option>
+            <option value="1/16" selected>sixteenth note</option>
+            <option value="1/8T">eighth-note triplet</option><option value="1/16T">sixteenth-note triplet</option>
+            <option value="off">free</option>
           </select></label>
-        <button class="me-quant" title="Caler le début des notes sélectionnées (ou de toutes) sur la grille">Quantiser</button>
-        <label>Vélocité <input class="me-vel" type="range" min="1" max="127" value="96"></label>
-        <button class="me-del" title="Supprimer la sélection (Suppr)">Supprimer</button>
-        <button class="me-undo" title="Annuler (Ctrl+Z)">Annuler</button>
+        <button class="me-quant" title="Snap the start of the selected notes (or of all of them) to the grid">Quantize</button>
+        <label>Velocity <input class="me-vel" type="range" min="1" max="127" value="96"></label>
+        <button class="me-del" title="Delete the selection (Del)">Delete</button>
+        <button class="me-undo" title="Undo (Ctrl+Z)">Undo</button>
         <span class="me-sep"></span>
-        <button class="me-zo" title="Dézoomer">−</button><button class="me-zi" title="Zoomer (Ctrl+molette)">+</button>
-        <button class="me-follow on" title="Suivre la tête de lecture">Suivre</button>
-        <button class="me-big" title="Agrandir / réduire l'éditeur">⤢</button>
+        <button class="me-zo" title="Zoom out">−</button><button class="me-zi" title="Zoom in (Ctrl+wheel)">+</button>
+        <button class="me-follow on" title="Follow the playhead">Follow</button>
+        <button class="me-big" title="Enlarge / shrink the editor">⤢</button>
         <span class="me-status"></span>
-        <button class="me-close" title="Fermer (Échap)">✕</button>
+        <button class="me-close" title="Close (Esc)">✕</button>
       </div>
       <div class="me-body"><canvas></canvas><div class="me-playhead"></div></div>`;
     document.body.appendChild(el);
@@ -118,7 +118,7 @@ const MidiEditor = {
     this._lines = null;
     this._rows();
     this.el.querySelector(".me-title").textContent =
-      `Notes — ${MidiTracks.title(name)}` + (this.mode === "simple" ? " (simplifié)" : "");
+      `Notes — ${MidiTracks.title(name)}` + (this.mode === "simple" ? " (simplified)" : "");
     if(first){
       this.pps = Math.max(110, Math.min(400, (this.view.pxPerSec || 80) * 1.6));
       this.t0 = Math.max(0, (this.engine.pos ? this.engine.pos() : 0) - 1);
@@ -319,7 +319,7 @@ const MidiEditor = {
     this.pushUndo();
     set.forEach(n => { const t = L[this._near(n.s)], d = t - n.s; n.s = Math.max(0, t); n.e = Math.max(n.s + 0.03, n.e + d); });
     this.draw(); this.markDirty();
-    this.setStatus(`${set.length} note${set.length > 1 ? "s" : ""} calée${set.length > 1 ? "s" : ""} sur la grille`);
+    this.setStatus(`${set.length} note${set.length > 1 ? "s" : ""} snapped to the grid`);
   },
   addNote(x, y, ev){
     const r = this.rowAt(y); if(r < 0 || r >= this.rows.length) return null;
@@ -429,7 +429,7 @@ const MidiEditor = {
       this.markDirty();
     }
     const sel = this.selected().length;
-    if(d.kind === "band" && sel) this.setStatus(`${sel} note${sel > 1 ? "s" : ""} sélectionnée${sel > 1 ? "s" : ""}`);
+    if(d.kind === "band" && sel) this.setStatus(`${sel} note${sel > 1 ? "s" : ""} selected`);
     this.draw();
   },
 
@@ -493,7 +493,7 @@ const MidiEditor = {
 
   // ── saving: a moment after the last edit ──
   markDirty(){
-    this.setStatus("Modifié…");
+    this.setStatus("Edited…");
     clearTimeout(this._timer);
     this._timer = setTimeout(() => this.flush(), 1100);
     this._dirty = true;
@@ -505,14 +505,14 @@ const MidiEditor = {
     this._saving = true; this._dirty = false;
     const name = this.name, job = MidiTracks.job();
     const payload = this.notes.map(n => [Math.round(n.s * 1e4) / 1e4, Math.round(n.e * 1e4) / 1e4, n.p, n.v]);
-    this.setStatus("Rendu en cours…");
+    this.setStatus("Rendering…");
     try{
       const r = await API.saveMidiNotes(job, name, payload);
       await MidiTracks.afterRender(name, r, payload);
-      if(this.name === name && !this._dirty) this.setStatus(`À jour · ${payload.length} notes`);
+      if(this.name === name && !this._dirty) this.setStatus(`Up to date · ${payload.length} notes`);
     }catch(e){
       console.warn("[midi-editor] save failed:", e);
-      if(this.name === name) this.setStatus("Échec de l'enregistrement : " + e.message);
+      if(this.name === name) this.setStatus("Saving failed: " + e.message);
     }finally{
       this._saving = false;
       if(this._again || this._dirty){ this._again = false; this._dirty = true; this.flush(); }

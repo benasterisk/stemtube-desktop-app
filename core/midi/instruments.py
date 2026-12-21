@@ -6,49 +6,51 @@ An instrument id is "<engine>:<preset>":
   analog:<name>    virtual analog synth          fm:<name>      FM synth
   wt:<name>        wavetable synth               pluck:<name>   plucked string model
   organ:<name>     tonewheel organ               dm:<name>      analog drum machine
-Labels are shown as is in the mixer (French UI).
+Labels are shown as is in the mixer (English UI). ``slug`` turns a label into the
+name of a stem (pre-mix), so a label must not read like one of the stem names of the
+extraction models ("acoustic guitar", "strings"...).
 """
 from . import synths
 
 GROUPS = [
-    ("sf", "Instruments réels (échantillons)"),
-    ("pluck", "Cordes pincées (modèle physique)"),
-    ("organ", "Orgue à roues phoniques"),
-    ("analog", "Synthé analogique"),
-    ("fm", "Synthé FM"),
-    ("wt", "Synthé wavetable"),
-    ("sfkit", "Batteries (échantillons)"),
-    ("dm", "Boîte à rythmes analogique"),
+    ("sf", "Real instruments (samples)"),
+    ("pluck", "Plucked strings (physical model)"),
+    ("organ", "Tonewheel organ"),
+    ("analog", "Analog synth"),
+    ("fm", "FM synth"),
+    ("wt", "Wavetable synth"),
+    ("sfkit", "Drum kits (samples)"),
+    ("dm", "Analog drum machine"),
 ]
 
 SF = {
-    0: "Piano à queue", 1: "Piano brillant", 4: "Piano électrique (Rhodes)", 5: "Piano électrique (FM)",
-    6: "Clavecin", 7: "Clavinet", 11: "Vibraphone", 12: "Marimba", 16: "Orgue Hammond", 18: "Orgue rock",
-    19: "Orgue d'église", 21: "Accordéon", 22: "Harmonica", 24: "Guitare nylon", 25: "Guitare folk (acier)",
-    26: "Guitare jazz", 27: "Guitare électrique claire", 28: "Guitare étouffée", 29: "Guitare overdrive",
-    30: "Guitare distorsion", 32: "Contrebasse", 33: "Basse électrique (doigts)", 34: "Basse électrique (médiator)",
-    35: "Basse fretless", 36: "Basse slap", 38: "Basse synthé", 40: "Violon", 42: "Violoncelle",
-    46: "Harpe", 48: "Ensemble de cordes", 49: "Cordes lentes", 50: "Cordes synthé", 52: "Chœur « aah »",
-    53: "Voix « ooh »", 56: "Trompette", 57: "Trombone", 60: "Cor", 61: "Section de cuivres",
-    64: "Saxophone soprano", 65: "Saxophone alto", 66: "Saxophone ténor", 68: "Hautbois", 71: "Clarinette",
-    73: "Flûte", 75: "Flûte de pan", 80: "Lead carré", 81: "Lead dent de scie", 89: "Nappe chaude",
+    0: "Grand piano", 1: "Bright piano", 4: "Electric piano (Rhodes)", 5: "Electric piano (FM)",
+    6: "Harpsichord", 7: "Clavinet", 11: "Vibraphone", 12: "Marimba", 16: "Hammond organ", 18: "Rock organ",
+    19: "Church organ", 21: "Accordion", 22: "Harmonica", 24: "Nylon guitar", 25: "Folk guitar (steel)",
+    26: "Jazz guitar", 27: "Clean electric guitar", 28: "Muted guitar", 29: "Overdriven guitar",
+    30: "Distortion guitar", 32: "Double bass", 33: "Electric bass (finger)", 34: "Electric bass (pick)",
+    35: "Fretless bass", 36: "Slap bass", 38: "Synth bass", 40: "Violin", 42: "Cello",
+    46: "Harp", 48: "String ensemble", 49: "Slow strings", 50: "Synth strings", 52: "Choir \u201caah\u201d",
+    53: "Voice \u201cooh\u201d", 56: "Trumpet", 57: "Trombone", 60: "French horn", 61: "Brass section",
+    64: "Soprano saxophone", 65: "Alto saxophone", 66: "Tenor saxophone", 68: "Oboe", 71: "Clarinet",
+    73: "Flute", 75: "Pan flute", 80: "Square lead", 81: "Sawtooth lead", 89: "Warm pad",
 }
-SFKIT = {0: "Kit standard", 8: "Kit « room »", 16: "Kit rock (power)", 24: "Kit électronique",
-         25: "Kit 808/909 (échantillons)", 32: "Kit jazz", 40: "Kit balais"}
-ANALOG = {"bass": "Basse analogique (Moog)", "acid": "Basse acid (303)", "lead": "Lead analogique",
-          "pad": "Nappe analogique", "strings": "Cordes analogiques (string machine)",
-          "brass": "Cuivres analogiques", "pluck": "Pluck analogique"}
-FM = {"epiano": "Piano électrique FM (DX)", "bass": "Basse FM", "bell": "Cloches FM", "brass": "Cuivres FM",
-      "organ": "Orgue FM", "clav": "Clavinet FM", "marimba": "Marimba FM"}
-WT = {"sweep": "Wavetable balayage", "pad": "Nappe numérique", "lead": "Lead numérique",
-      "voice": "Voix synthétique (formants)", "bass": "Basse wavetable"}
-PLUCK = {"nylon": "Guitare nylon (corde modélisée)", "steel": "Guitare acier (corde modélisée)",
-         "electric": "Guitare électrique claire (corde modélisée)",
-         "overdrive": "Guitare saturée (corde modélisée + ampli)", "bass": "Basse pincée (corde modélisée)",
-         "harp": "Harpe (corde modélisée)"}
-ORGAN = {"jazz": "Orgue jazz (888000000)", "rock": "Orgue rock", "gospel": "Orgue gospel",
-         "church": "Grand orgue"}
-DM = {"808": "TR-808 (synthèse)", "909": "TR-909 (synthèse)"}
+SFKIT = {0: "Standard kit", 8: "Room kit", 16: "Rock kit (power)", 24: "Electronic kit",
+         25: "808/909 kit (samples)", 32: "Jazz kit", 40: "Brush kit"}
+ANALOG = {"bass": "Analog bass (Moog)", "acid": "Acid bass (303)", "lead": "Analog lead",
+          "pad": "Analog pad", "strings": "Analog strings (string machine)",
+          "brass": "Analog brass", "pluck": "Analog pluck"}
+FM = {"epiano": "FM electric piano (DX)", "bass": "FM bass", "bell": "FM bells", "brass": "FM brass",
+      "organ": "FM organ", "clav": "FM clavinet", "marimba": "FM marimba"}
+WT = {"sweep": "Wavetable sweep", "pad": "Digital pad", "lead": "Digital lead",
+      "voice": "Synthetic voice (formants)", "bass": "Wavetable bass"}
+PLUCK = {"nylon": "Nylon guitar (modelled string)", "steel": "Steel guitar (modelled string)",
+         "electric": "Clean electric guitar (modelled string)",
+         "overdrive": "Overdriven guitar (modelled string + amp)", "bass": "Plucked bass (modelled string)",
+         "harp": "Harp (modelled string)"}
+ORGAN = {"jazz": "Jazz organ (888000000)", "rock": "Rock organ", "gospel": "Gospel organ",
+         "church": "Pipe organ"}
+DM = {"808": "TR-808 (synthesis)", "909": "TR-909 (synthesis)"}
 LABELS = {"sf": SF, "sfkit": SFKIT, "analog": ANALOG, "fm": FM, "wt": WT, "pluck": PLUCK,
           "organ": ORGAN, "dm": DM}
 
@@ -86,7 +88,7 @@ def label(instrument):
 
 
 def slug(instrument):
-    """Stem name made from the label of an instrument ("Cordes (ensemble)" -> "cordes_ensemble")."""
+    """Stem name made from the label of an instrument ("String ensemble" -> "string_ensemble", "Folk guitar (steel)" -> "folk_guitar")."""
     import re
     import unicodedata
     text = label(instrument).split("(")[0].strip() or label(instrument)     # the detail in brackets is dropped

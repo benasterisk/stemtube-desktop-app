@@ -48,8 +48,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 | `core/automix/dereverb.py` | Optional vocal de-reverb (anvuew `dereverb_room`, GPL-3.0 weights downloaded to `<user data>/models/dereverb/`), reuses `core.msst` |
 | `routes/automix.py`, `static/js/app-automix.js` | `/api/automix` (+ `/styles`, `/status/<id>`), Socket.IO `automix_progress/complete/error`, wand button and dialog in the library |
 | `core/midi/transcribe.py` | Stem to notes: `basic_pitch.py` (ONNX port of Spotify Basic Pitch) for pitched stems, attack detection for drums |
-| `core/midi/simplify.py` | "Simplifié" mode: block chords from the song's `chords_data` and beat grid |
-| `core/midi/synths.py` | numba synth engines: analog, fm, wavetable, pluck, organ, drum machine. `soundfont.py` plays GeneralUser GS through tinysoundfont (bank downloaded to `<user data>/models/soundfonts/`, player installed on first need with `--no-deps`). `instruments.py` is the per-stem catalogue (French labels) |
+| `core/midi/simplify.py` | "Simplified" mode: block chords from the song's `chords_data` and beat grid |
+| `core/midi/synths.py` | numba synth engines: analog, fm, wavetable, pluck, organ, drum machine. `soundfont.py` plays GeneralUser GS through tinysoundfont (bank downloaded to `<user data>/models/soundfonts/`, player installed on first need with `--no-deps`). `instruments.py` is the per-stem catalogue (English labels, translated by `static/js/i18n.js`) |
 | `core/midi/tracks.py` | The sidecar `<stems_dir>/midi/` (`tracks.json`, `<stem>.mid`, `<stem>.simple.mid`, `<stem>.mp3`, `song.mid`): `build` (`keep_notes=True` renders again without transcribing), `build_for_video`, `update`, `notes_of`, `set_notes`, `describe`, `carry_over` |
 | `core/midi/seat.py` | Seats a render in the mix: `bleed_shares`, `targets` (level from a mix model, not from the stem), `process` (family EQ + room), `finish` (level, limiter), `even_velocities` |
 | `routes/midi.py`, `static/js/poc/midi.js`, `midi-editor.js` | `/api/midi/<extraction_id>/tracks|track|notes|generate|file/<name>`; lanes as piano rolls, per-track popover, swap button, presets, piano-roll editor |
@@ -102,8 +102,49 @@ notes of the code it runs.
   none, and marks the entries it came with as read when it takes its first update.
 - `static/js/update-notes.js` (loaded by `index.html`): the window shown when the app opens
   with unread entries (closing it posts `/api/admin/update-notes-seen`), the list in
-  Settings > Updates, the summary under "Check for updates". French or English from the
-  browser language.
+  Settings > Updates, the summary under "Check for updates". Each entry may carry its
+  text in other interface languages under `"texts": {"de": {...}, ...}` (`fr` and `en` stay on the
+  entry): the app language picks one, English
+  when it is missing.
+
+## Interface languages
+
+The interface is written in English and shown in 20 languages (the ones of the
+website): English, French, Spanish, German, Portuguese (Brazil), Italian, Dutch,
+Swedish, Polish, Russian, Ukrainian, Turkish, Arabic, Hindi, Chinese (simplified),
+Japanese, Korean, Thai, Vietnamese, Indonesian.
+
+- `static/js/i18n.js` is the first script of every template. It watches the page
+  (MutationObserver) and replaces each English text by its entry in
+  `static/i18n/<code>.json`, keyed by the English text as the page holds it: text
+  nodes, `title` / `placeholder` / `aria-label`..., the messages of `alert()` and
+  `confirm()`. The rest of the code knows nothing about it: **keep writing the
+  interface in English**, in the templates, the scripts and the server messages.
+- The language: `localStorage.stemtube_lang` (the list in Settings, any
+  `<select data-lang-picker>`), else the browser's, else English. `?lang=xx` forces
+  one for a page. `window.StemTubeI18n`: `lang`, `setLanguage(code)`, `t(text, ...values)`.
+- Keys: a plain text; a text with run-time values written `{0}`, `{1}`... (matched as
+  a pattern, so `"Error: {0}"` also translates the message it carries); a block that
+  mixes text with `<strong>`, `<a>`... as ONE key with `<1>...</1>` tags. A
+  translation may pick a form from a number: `{0|note|notes}`.
+- Never translated: what belongs to the user (song titles, lyrics, chord symbols,
+  user names): the `KEEP` selectors of `i18n.js`, or `translate="no"` on the element.
+  A new place that shows user content must be covered by one of the two.
+- Code must not read a text back from the page to decide something
+  (`el.textContent === 'Yes'`): the page holds the translation. Use a class or a
+  `data-` attribute.
+- `python tools/i18n.py` lists the texts of the code that have no translation
+  (`tools/i18n-ignore.txt`: those left as they are on purpose), `check` verifies the
+  placeholders and tags of every dictionary, `stamp` writes a new `DICT_VERSION` in
+  `i18n.js` (browsers keep a dictionary in localStorage until it changes: stamp after
+  every edit of a dictionary). A screen opened with
+  `localStorage.stemtube_i18n_debug = "1"` lists what it shows without a translation
+  in `StemTubeI18n.missing`.
+- A new text: write it in English, add its key to the 19 dictionaries (same key,
+  one translation each), run `check` then `stamp`. A text without an entry simply
+  stays in English.
+- Not translated: the PDF charts (French), the names given to generated copies
+  ("Retimed", "Pre-mix"...), the launcher window and the installers.
 
 ## Madmom Compiled-Mode Fix
 
