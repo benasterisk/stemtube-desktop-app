@@ -6,135 +6,512 @@
     "b6cffa8",
     "99997b8",
     "ca7787b",
-    "84425c8"
+    "84425c8",
+    "747a357"
   ],
-  "target_commit": "747a357",
-  "target_time": 1797802489,
+  "target_commit": "8967303",
+  "target_time": 1797834077,
   "restart_required": true,
   "files": [
     {
       "path": "core/chord_chart.py",
       "status": "M",
       "sha256": "b599bf20afa50ad037240bde28f3416c0d8dcf10b2b145d3525e96424111a98b",
-      "url": "https://raw.githubusercontent.com/benasterisk/stemtube-desktop-app/747a357/core/chord_chart.py"
+      "url": "https://raw.githubusercontent.com/benasterisk/stemtube-desktop-app/8967303/core/chord_chart.py"
     },
     {
       "path": "core/chord_chart_pdf.py",
       "status": "M",
       "sha256": "834a7f6c4d5a779a1c7f6e814bc334f18ee1f2a8b94d85ca27c6c544fffce2aa",
-      "url": "https://raw.githubusercontent.com/benasterisk/stemtube-desktop-app/747a357/core/chord_chart_pdf.py"
+      "url": "https://raw.githubusercontent.com/benasterisk/stemtube-desktop-app/8967303/core/chord_chart_pdf.py"
     },
     {
       "path": "core/chord_refiner.py",
       "status": "M",
       "sha256": "da4122e4757792dc29062048978e0d80d4cb53087ec15b248d7909762be5f7c9",
-      "url": "https://raw.githubusercontent.com/benasterisk/stemtube-desktop-app/747a357/core/chord_refiner.py"
+      "url": "https://raw.githubusercontent.com/benasterisk/stemtube-desktop-app/8967303/core/chord_refiner.py"
     },
     {
       "path": "core/live_chart.py",
       "status": "A",
       "sha256": "0c15ca38e900894d351740e8b35f82b9d642f58e7ace62be8cca72228f51608e",
-      "url": "https://raw.githubusercontent.com/benasterisk/stemtube-desktop-app/747a357/core/live_chart.py"
+      "url": "https://raw.githubusercontent.com/benasterisk/stemtube-desktop-app/8967303/core/live_chart.py"
     },
     {
       "path": "core/live_chart_pdf.py",
       "status": "A",
       "sha256": "64f9a851c43da1768def5042ef703c75a1e8657ecb9bccbf4c5a5cf63a4a832f",
-      "url": "https://raw.githubusercontent.com/benasterisk/stemtube-desktop-app/747a357/core/live_chart_pdf.py"
+      "url": "https://raw.githubusercontent.com/benasterisk/stemtube-desktop-app/8967303/core/live_chart_pdf.py"
+    },
+    {
+      "path": "core/midi/instruments.py",
+      "status": "M",
+      "sha256": "077472cd4230b5f12c53f24f4afc25ab339619d34d531bc450f42e8264ec9c8a",
+      "url": "https://raw.githubusercontent.com/benasterisk/stemtube-desktop-app/8967303/core/midi/instruments.py"
     },
     {
       "path": "core/stem_activity.py",
       "status": "A",
       "sha256": "8f0e3a8453221ab7de5dc1ebdffdfb4500d8ca327fe7d20ca0cf88af71f7fefe",
-      "url": "https://raw.githubusercontent.com/benasterisk/stemtube-desktop-app/747a357/core/stem_activity.py"
+      "url": "https://raw.githubusercontent.com/benasterisk/stemtube-desktop-app/8967303/core/stem_activity.py"
+    },
+    {
+      "path": "core/stems_extractor.py",
+      "status": "M",
+      "sha256": "241f37b30438d9ef852a1d7bab4154072da1fa7b6aa94a61137dfc6bf6ce2f56",
+      "url": "https://raw.githubusercontent.com/benasterisk/stemtube-desktop-app/8967303/core/stems_extractor.py"
     },
     {
       "path": "core/updater.py",
       "status": "M",
       "sha256": "5a0c076ce376397b7a969ebe010366b8f0d5c7c395579e80b8e621effa7e1435",
-      "url": "https://raw.githubusercontent.com/benasterisk/stemtube-desktop-app/747a357/core/updater.py"
+      "url": "https://raw.githubusercontent.com/benasterisk/stemtube-desktop-app/8967303/core/updater.py"
     },
     {
       "path": "routes/admin_api.py",
       "status": "M",
       "sha256": "635e1ffd9f81ebd7f2a4249e31c37793a76606d85fad3b7df2426e978c7e3539",
-      "url": "https://raw.githubusercontent.com/benasterisk/stemtube-desktop-app/747a357/routes/admin_api.py"
+      "url": "https://raw.githubusercontent.com/benasterisk/stemtube-desktop-app/8967303/routes/admin_api.py"
     },
     {
       "path": "routes/media.py",
       "status": "M",
       "sha256": "ed1ef7da876b6cb61815edd0bdb3e8f47c916fa884c0a429ba33bed4df2c874b",
-      "url": "https://raw.githubusercontent.com/benasterisk/stemtube-desktop-app/747a357/routes/media.py"
+      "url": "https://raw.githubusercontent.com/benasterisk/stemtube-desktop-app/8967303/routes/media.py"
+    },
+    {
+      "path": "static/i18n/ar.json",
+      "status": "A",
+      "sha256": "2db03608a04edaf05b73952df0324c2584b4403e09de57ff32051bb1154820f6",
+      "url": "https://raw.githubusercontent.com/benasterisk/stemtube-desktop-app/8967303/static/i18n/ar.json"
+    },
+    {
+      "path": "static/i18n/de.json",
+      "status": "A",
+      "sha256": "21521d481370fe9531c6c52add0f46095e506843c49b7535aed7a85dc38fb8e7",
+      "url": "https://raw.githubusercontent.com/benasterisk/stemtube-desktop-app/8967303/static/i18n/de.json"
+    },
+    {
+      "path": "static/i18n/es.json",
+      "status": "A",
+      "sha256": "c32065f5e6e23c21890e70cce58447784364b182ddd1b5b5dd5c3da1b6a7d3fe",
+      "url": "https://raw.githubusercontent.com/benasterisk/stemtube-desktop-app/8967303/static/i18n/es.json"
+    },
+    {
+      "path": "static/i18n/fr.json",
+      "status": "A",
+      "sha256": "d117982eac4a734d837d872a7f510f44511370291f72e18fbfdacfb69ce8142e",
+      "url": "https://raw.githubusercontent.com/benasterisk/stemtube-desktop-app/8967303/static/i18n/fr.json"
+    },
+    {
+      "path": "static/i18n/hi.json",
+      "status": "A",
+      "sha256": "caa724764bc8d03311703b9964bdb4bff6674dba1ddea48e80a6e18c7e273042",
+      "url": "https://raw.githubusercontent.com/benasterisk/stemtube-desktop-app/8967303/static/i18n/hi.json"
+    },
+    {
+      "path": "static/i18n/id.json",
+      "status": "A",
+      "sha256": "82ff7584c5f4e926d8bedaed1f74b06a067e41bacb2c4cad9751b70d20af38f0",
+      "url": "https://raw.githubusercontent.com/benasterisk/stemtube-desktop-app/8967303/static/i18n/id.json"
+    },
+    {
+      "path": "static/i18n/it.json",
+      "status": "A",
+      "sha256": "30b81975b81559db3190e78f93cd347430f4c18be762c9ce581a2dbb1d3045f6",
+      "url": "https://raw.githubusercontent.com/benasterisk/stemtube-desktop-app/8967303/static/i18n/it.json"
+    },
+    {
+      "path": "static/i18n/ja.json",
+      "status": "A",
+      "sha256": "0247f86b81083d64e5c82b608d73b8b23b3f718fe31c8b4e3f30bc1af7f50f7f",
+      "url": "https://raw.githubusercontent.com/benasterisk/stemtube-desktop-app/8967303/static/i18n/ja.json"
+    },
+    {
+      "path": "static/i18n/ko.json",
+      "status": "A",
+      "sha256": "3dd7aeff47fd2e66fb027f5454d5e4e506388baa07d74f299c1a1a607c44fd99",
+      "url": "https://raw.githubusercontent.com/benasterisk/stemtube-desktop-app/8967303/static/i18n/ko.json"
+    },
+    {
+      "path": "static/i18n/nl.json",
+      "status": "A",
+      "sha256": "1e0514c033b89add08eeeabb895158f55c21b5af6bbc116c5598dfd0db7e6e9f",
+      "url": "https://raw.githubusercontent.com/benasterisk/stemtube-desktop-app/8967303/static/i18n/nl.json"
+    },
+    {
+      "path": "static/i18n/pl.json",
+      "status": "A",
+      "sha256": "5dc9427b2aa81ea86bc90e198ca999338644b62a4f97744565a702d9fcc382e1",
+      "url": "https://raw.githubusercontent.com/benasterisk/stemtube-desktop-app/8967303/static/i18n/pl.json"
+    },
+    {
+      "path": "static/i18n/pt.json",
+      "status": "A",
+      "sha256": "9979af90b09187d0f863599ac647cbfc9cb42ce880fa27546dde53740fc080ae",
+      "url": "https://raw.githubusercontent.com/benasterisk/stemtube-desktop-app/8967303/static/i18n/pt.json"
+    },
+    {
+      "path": "static/i18n/ru.json",
+      "status": "A",
+      "sha256": "7c90c4aefe47c2c51750f88080c69621fd31dd4b91f8d8cb9b3b2aede3c28a87",
+      "url": "https://raw.githubusercontent.com/benasterisk/stemtube-desktop-app/8967303/static/i18n/ru.json"
+    },
+    {
+      "path": "static/i18n/sv.json",
+      "status": "A",
+      "sha256": "b87850dc77ee9521ae500d221a4aaa55c02c3a90c6e120641361d6b31139d924",
+      "url": "https://raw.githubusercontent.com/benasterisk/stemtube-desktop-app/8967303/static/i18n/sv.json"
+    },
+    {
+      "path": "static/i18n/th.json",
+      "status": "A",
+      "sha256": "95cfa31cc773a32baf788bb471fee3326dd9f2608fa8caf657a98a51960016e3",
+      "url": "https://raw.githubusercontent.com/benasterisk/stemtube-desktop-app/8967303/static/i18n/th.json"
+    },
+    {
+      "path": "static/i18n/tr.json",
+      "status": "A",
+      "sha256": "d487ee412a43aad0809ceaa0aec004f94b3cf8e6d9f1a61acdcaeb6e782a6562",
+      "url": "https://raw.githubusercontent.com/benasterisk/stemtube-desktop-app/8967303/static/i18n/tr.json"
+    },
+    {
+      "path": "static/i18n/uk.json",
+      "status": "A",
+      "sha256": "dedabeba01079255b7f200a6e905df81925d27744fa7222ee3447fe08383ca0f",
+      "url": "https://raw.githubusercontent.com/benasterisk/stemtube-desktop-app/8967303/static/i18n/uk.json"
+    },
+    {
+      "path": "static/i18n/vi.json",
+      "status": "A",
+      "sha256": "d93ec4d94fe1c9c39c6497414662fb31f9388be9108c2e9bb45652c0c6a64866",
+      "url": "https://raw.githubusercontent.com/benasterisk/stemtube-desktop-app/8967303/static/i18n/vi.json"
+    },
+    {
+      "path": "static/i18n/zh.json",
+      "status": "A",
+      "sha256": "2b4dd84efbc6c1966e4e3aa7e685b16c54790efd6fd28718792bce6f30c0ed4a",
+      "url": "https://raw.githubusercontent.com/benasterisk/stemtube-desktop-app/8967303/static/i18n/zh.json"
+    },
+    {
+      "path": "static/js/app-automix.js",
+      "status": "M",
+      "sha256": "51402487a18b4a9a34a8cb388135c94c052d8b0f4664608dcf02d1baafb8dff1",
+      "url": "https://raw.githubusercontent.com/benasterisk/stemtube-desktop-app/8967303/static/js/app-automix.js"
+    },
+    {
+      "path": "static/js/app-downloads.js",
+      "status": "M",
+      "sha256": "0937203753395f9736013a116a139fae253ae6b4c3aaced1628c857d61c0af61",
+      "url": "https://raw.githubusercontent.com/benasterisk/stemtube-desktop-app/8967303/static/js/app-downloads.js"
     },
     {
       "path": "static/js/app-utils.js",
       "status": "M",
       "sha256": "4b109066f98d488952841181c59176c3d274d5eb0590296ecffd2f7d35c73cde",
-      "url": "https://raw.githubusercontent.com/benasterisk/stemtube-desktop-app/747a357/static/js/app-utils.js"
+      "url": "https://raw.githubusercontent.com/benasterisk/stemtube-desktop-app/8967303/static/js/app-utils.js"
     },
     {
       "path": "static/js/follow-scroll.js",
       "status": "M",
       "sha256": "512564a3e245507eeb3b81cf23bdcec75a733741003fa71141b883bfddcbc3e0",
-      "url": "https://raw.githubusercontent.com/benasterisk/stemtube-desktop-app/747a357/static/js/follow-scroll.js"
+      "url": "https://raw.githubusercontent.com/benasterisk/stemtube-desktop-app/8967303/static/js/follow-scroll.js"
+    },
+    {
+      "path": "static/js/i18n.js",
+      "status": "A",
+      "sha256": "e368433907a207609d73b12a88ebd8fe322bb23e2bbbed06df78f5e3500d5ad8",
+      "url": "https://raw.githubusercontent.com/benasterisk/stemtube-desktop-app/8967303/static/js/i18n.js"
+    },
+    {
+      "path": "static/js/mixer/audio-engine.js",
+      "status": "M",
+      "sha256": "9178a97ee940b6a0fa8a64a4d5c7a1356b660e01832a117d05b5a12df76d4415",
+      "url": "https://raw.githubusercontent.com/benasterisk/stemtube-desktop-app/8967303/static/js/mixer/audio-engine.js"
     },
     {
       "path": "static/js/mixer/chord-display.js",
       "status": "M",
       "sha256": "f378efabb95b5a8c9afe69c83ad723529687ecccb02a8bdb983e188b2b272a6c",
-      "url": "https://raw.githubusercontent.com/benasterisk/stemtube-desktop-app/747a357/static/js/mixer/chord-display.js"
+      "url": "https://raw.githubusercontent.com/benasterisk/stemtube-desktop-app/8967303/static/js/mixer/chord-display.js"
     },
     {
       "path": "static/js/mixer/karaoke-display.js",
       "status": "M",
       "sha256": "f8a3a107164f23bddd457a54e11f6e001f6c590bc9fecbbe3c69a61194e4b5a3",
-      "url": "https://raw.githubusercontent.com/benasterisk/stemtube-desktop-app/747a357/static/js/mixer/karaoke-display.js"
+      "url": "https://raw.githubusercontent.com/benasterisk/stemtube-desktop-app/8967303/static/js/mixer/karaoke-display.js"
+    },
+    {
+      "path": "static/js/mixer/mobile-audio-fixes.js",
+      "status": "M",
+      "sha256": "b05f024bdc0852dd6950c4e307f0f2643f12b33059683c5814fab3e3c32a3f10",
+      "url": "https://raw.githubusercontent.com/benasterisk/stemtube-desktop-app/8967303/static/js/mixer/mobile-audio-fixes.js"
     },
     {
       "path": "static/js/mixer/stage-window.js",
       "status": "M",
       "sha256": "377468da0b52e0c75f248cea56f9bbb962668302ad887e818d08162d30a5b411",
-      "url": "https://raw.githubusercontent.com/benasterisk/stemtube-desktop-app/747a357/static/js/mixer/stage-window.js"
+      "url": "https://raw.githubusercontent.com/benasterisk/stemtube-desktop-app/8967303/static/js/mixer/stage-window.js"
     },
     {
       "path": "static/js/poc/audio.js",
       "status": "M",
       "sha256": "216b791f2a93b6b21c2c9a571e377ac9d9cc07f968d93cc020b3108619648646",
-      "url": "https://raw.githubusercontent.com/benasterisk/stemtube-desktop-app/747a357/static/js/poc/audio.js"
+      "url": "https://raw.githubusercontent.com/benasterisk/stemtube-desktop-app/8967303/static/js/poc/audio.js"
+    },
+    {
+      "path": "static/js/poc/export.js",
+      "status": "M",
+      "sha256": "4f0734f4a22884ec674a8b51d18fb7a6a80e7152c0e07c3dbe7854198a617d3b",
+      "url": "https://raw.githubusercontent.com/benasterisk/stemtube-desktop-app/8967303/static/js/poc/export.js"
+    },
+    {
+      "path": "static/js/poc/loop.js",
+      "status": "M",
+      "sha256": "2f209ccf18e99d4e9d66eb2c3d1d3162d6f203622750b8521db4aee305be7532",
+      "url": "https://raw.githubusercontent.com/benasterisk/stemtube-desktop-app/8967303/static/js/poc/loop.js"
     },
     {
       "path": "static/js/poc/main.js",
       "status": "M",
       "sha256": "ff0d180a291c36232e949d349d240e70d0d799c70fe610c15b0f77d523421dca",
-      "url": "https://raw.githubusercontent.com/benasterisk/stemtube-desktop-app/747a357/static/js/poc/main.js"
+      "url": "https://raw.githubusercontent.com/benasterisk/stemtube-desktop-app/8967303/static/js/poc/main.js"
+    },
+    {
+      "path": "static/js/poc/midi-editor.js",
+      "status": "M",
+      "sha256": "74b0bdff5ffe50f53788b594680b5dd69559d5142643a68e84668599e8674e81",
+      "url": "https://raw.githubusercontent.com/benasterisk/stemtube-desktop-app/8967303/static/js/poc/midi-editor.js"
+    },
+    {
+      "path": "static/js/poc/midi.js",
+      "status": "M",
+      "sha256": "615cdd908c0f4901861b0dee80d728507ebc0eb9352b837fba121054d695549f",
+      "url": "https://raw.githubusercontent.com/benasterisk/stemtube-desktop-app/8967303/static/js/poc/midi.js"
+    },
+    {
+      "path": "static/js/poc/mixer.js",
+      "status": "M",
+      "sha256": "cc12bceecd2374e36be3a106f8d3449ad27133f4ee5bd14279d1ff0eb0c1444c",
+      "url": "https://raw.githubusercontent.com/benasterisk/stemtube-desktop-app/8967303/static/js/poc/mixer.js"
+    },
+    {
+      "path": "static/js/poc/precount.js",
+      "status": "M",
+      "sha256": "8f93206f106f806216383b2e05952b6afdfdceea1155891e8893ab197f9c4bbe",
+      "url": "https://raw.githubusercontent.com/benasterisk/stemtube-desktop-app/8967303/static/js/poc/precount.js"
+    },
+    {
+      "path": "static/js/poc/premix.js",
+      "status": "M",
+      "sha256": "fa8a13b3bee1abdd25017b12f726c328490e5427951de4128c7f2f19a754be52",
+      "url": "https://raw.githubusercontent.com/benasterisk/stemtube-desktop-app/8967303/static/js/poc/premix.js"
+    },
+    {
+      "path": "static/js/poc/recording-ui.js",
+      "status": "M",
+      "sha256": "d365b72572569514ffc6f64d42c9358e08a98a68d83723016e767b7aac1da2e7",
+      "url": "https://raw.githubusercontent.com/benasterisk/stemtube-desktop-app/8967303/static/js/poc/recording-ui.js"
     },
     {
       "path": "static/js/update-notes.js",
       "status": "A",
-      "sha256": "6861a6d246ae9cc2683bb5f0a7b58fa46ccced81477e1e091c7a776c05e70ee4",
-      "url": "https://raw.githubusercontent.com/benasterisk/stemtube-desktop-app/747a357/static/js/update-notes.js"
+      "sha256": "6050f096b6a98d06da7a7b63b03e2401e63ae28960eb86d99958ff439429d4b2",
+      "url": "https://raw.githubusercontent.com/benasterisk/stemtube-desktop-app/8967303/static/js/update-notes.js"
     },
     {
       "path": "static/update-notes.json",
       "status": "A",
-      "sha256": "da14dcbd5192c4b9775ce92e8ac10d6a7a3223373f6f2a9b9dbac213561af84d",
-      "url": "https://raw.githubusercontent.com/benasterisk/stemtube-desktop-app/747a357/static/update-notes.json"
+      "sha256": "6f1c5f20209cdde3a157d53427fbe59a1e08a8a41bd72a297b22d55d4e6bae0d",
+      "url": "https://raw.githubusercontent.com/benasterisk/stemtube-desktop-app/8967303/static/update-notes.json"
     },
     {
       "path": "templates/index.html",
       "status": "M",
-      "sha256": "d9da98cea6976e3afb1276b0cd84fcb4cc2cdb93ac01124e3685352c061d0711",
-      "url": "https://raw.githubusercontent.com/benasterisk/stemtube-desktop-app/747a357/templates/index.html"
+      "sha256": "17195d5f8081d87ed876df19a08093ec22ce7ae656f7c7b174cbddedaf808ff6",
+      "url": "https://raw.githubusercontent.com/benasterisk/stemtube-desktop-app/8967303/templates/index.html"
+    },
+    {
+      "path": "templates/login.html",
+      "status": "M",
+      "sha256": "72fc3cbfb4d5e90f0e1cac8fba96ab1a72b18eb6b1bef412492a1e454aeba6ac",
+      "url": "https://raw.githubusercontent.com/benasterisk/stemtube-desktop-app/8967303/templates/login.html"
     },
     {
       "path": "templates/mixer.html",
       "status": "M",
-      "sha256": "77a2668406b10fa65ffe13e8e4517a718ce7bfb8044eeafbe6b1e2061736b821",
-      "url": "https://raw.githubusercontent.com/benasterisk/stemtube-desktop-app/747a357/templates/mixer.html"
+      "sha256": "0ae803b7c479853308181054086adacdf5cba22b0fabd662ebdca71f31deca5c",
+      "url": "https://raw.githubusercontent.com/benasterisk/stemtube-desktop-app/8967303/templates/mixer.html"
     }
   ],
   "pip_installs": [],
   "notes": [
+    {
+      "id": 4,
+      "date": "2026-12-21",
+      "fr": {
+        "title": "StemTube parle votre langue",
+        "items": [
+          "L'interface est d\u00e9sormais disponible en 20 langues. Elle suit la langue de votre syst\u00e8me.",
+          "Pour choisir une autre langue, ouvrez les Param\u00e8tres et s\u00e9lectionnez-la dans la liste Langue.",
+          "Les titres des morceaux, les paroles et les noms d'accords restent inchang\u00e9s."
+        ]
+      },
+      "en": {
+        "title": "StemTube speaks your language",
+        "items": [
+          "The interface is now available in 20 languages. It follows the language of your system.",
+          "To choose another language, open Settings and pick it in the Language list.",
+          "Song titles, lyrics and chord names stay as they are."
+        ]
+      },
+      "texts": {
+        "es": {
+          "title": "StemTube habla tu idioma",
+          "items": [
+            "La interfaz ya est\u00e1 disponible en 20 idiomas. Sigue el idioma de tu sistema.",
+            "Para elegir otro idioma, abre Ajustes y selecci\u00f3nalo en la lista Idioma.",
+            "Los t\u00edtulos de las canciones, las letras y los nombres de los acordes no cambian."
+          ]
+        },
+        "de": {
+          "title": "StemTube spricht Ihre Sprache",
+          "items": [
+            "Die Oberfl\u00e4che ist jetzt in 20 Sprachen verf\u00fcgbar. Sie folgt der Sprache Ihres Systems.",
+            "Um eine andere Sprache zu w\u00e4hlen, \u00f6ffnen Sie die Einstellungen und w\u00e4hlen Sie sie in der Liste \u201eSprache\u201c aus.",
+            "Songtitel, Songtexte und Akkordnamen bleiben unver\u00e4ndert."
+          ]
+        },
+        "pt": {
+          "title": "O StemTube fala o seu idioma",
+          "items": [
+            "A interface agora est\u00e1 dispon\u00edvel em 20 idiomas. Ela segue o idioma do seu sistema.",
+            "Para escolher outro idioma, abra as Configura\u00e7\u00f5es e selecione-o na lista Idioma.",
+            "T\u00edtulos de m\u00fasicas, letras e nomes de acordes permanecem como est\u00e3o."
+          ]
+        },
+        "it": {
+          "title": "StemTube parla la tua lingua",
+          "items": [
+            "L'interfaccia \u00e8 ora disponibile in 20 lingue. Segue la lingua del tuo sistema.",
+            "Per scegliere un'altra lingua, apri le Impostazioni e selezionala nell'elenco Lingua.",
+            "I titoli dei brani, i testi e i nomi degli accordi restano invariati."
+          ]
+        },
+        "nl": {
+          "title": "StemTube spreekt jouw taal",
+          "items": [
+            "De interface is nu beschikbaar in 20 talen. Hij volgt de taal van je systeem.",
+            "Om een andere taal te kiezen, open je Instellingen en kies je die in de lijst Taal.",
+            "Titels van nummers, songteksten en akkoordnamen blijven ongewijzigd."
+          ]
+        },
+        "sv": {
+          "title": "StemTube talar ditt spr\u00e5k",
+          "items": [
+            "Gr\u00e4nssnittet finns nu p\u00e5 20 spr\u00e5k. Det f\u00f6ljer systemets spr\u00e5k.",
+            "Om du vill v\u00e4lja ett annat spr\u00e5k \u00f6ppnar du Inst\u00e4llningar och v\u00e4ljer det i listan Spr\u00e5k.",
+            "L\u00e5ttitlar, s\u00e5ngtexter och ackordnamn f\u00f6rblir of\u00f6r\u00e4ndrade."
+          ]
+        },
+        "pl": {
+          "title": "StemTube m\u00f3wi w Twoim j\u0119zyku",
+          "items": [
+            "Interfejs jest teraz dost\u0119pny w 20 j\u0119zykach. Dopasowuje si\u0119 do j\u0119zyka systemu.",
+            "Aby wybra\u0107 inny j\u0119zyk, otw\u00f3rz Ustawienia i wybierz go z listy J\u0119zyk.",
+            "Tytu\u0142y utwor\u00f3w, teksty i nazwy akord\u00f3w pozostaj\u0105 bez zmian."
+          ]
+        },
+        "ru": {
+          "title": "StemTube \u0433\u043e\u0432\u043e\u0440\u0438\u0442 \u043d\u0430 \u0432\u0430\u0448\u0435\u043c \u044f\u0437\u044b\u043a\u0435",
+          "items": [
+            "\u0418\u043d\u0442\u0435\u0440\u0444\u0435\u0439\u0441 \u0442\u0435\u043f\u0435\u0440\u044c \u0434\u043e\u0441\u0442\u0443\u043f\u0435\u043d \u043d\u0430 20 \u044f\u0437\u044b\u043a\u0430\u0445. \u041e\u043d \u0441\u043b\u0435\u0434\u0443\u0435\u0442 \u044f\u0437\u044b\u043a\u0443 \u0432\u0430\u0448\u0435\u0439 \u0441\u0438\u0441\u0442\u0435\u043c\u044b.",
+            "\u0427\u0442\u043e\u0431\u044b \u0432\u044b\u0431\u0440\u0430\u0442\u044c \u0434\u0440\u0443\u0433\u043e\u0439 \u044f\u0437\u044b\u043a, \u043e\u0442\u043a\u0440\u043e\u0439\u0442\u0435 \u00ab\u041d\u0430\u0441\u0442\u0440\u043e\u0439\u043a\u0438\u00bb \u0438 \u0432\u044b\u0431\u0435\u0440\u0438\u0442\u0435 \u0435\u0433\u043e \u0432 \u0441\u043f\u0438\u0441\u043a\u0435 \u00ab\u042f\u0437\u044b\u043a\u00bb.",
+            "\u041d\u0430\u0437\u0432\u0430\u043d\u0438\u044f \u043f\u0435\u0441\u0435\u043d, \u0442\u0435\u043a\u0441\u0442\u044b \u0438 \u043d\u0430\u0437\u0432\u0430\u043d\u0438\u044f \u0430\u043a\u043a\u043e\u0440\u0434\u043e\u0432 \u043e\u0441\u0442\u0430\u044e\u0442\u0441\u044f \u0431\u0435\u0437 \u0438\u0437\u043c\u0435\u043d\u0435\u043d\u0438\u0439."
+          ]
+        },
+        "uk": {
+          "title": "StemTube \u0433\u043e\u0432\u043e\u0440\u0438\u0442\u044c \u0432\u0430\u0448\u043e\u044e \u043c\u043e\u0432\u043e\u044e",
+          "items": [
+            "\u0406\u043d\u0442\u0435\u0440\u0444\u0435\u0439\u0441 \u0442\u0435\u043f\u0435\u0440 \u0434\u043e\u0441\u0442\u0443\u043f\u043d\u0438\u0439 20 \u043c\u043e\u0432\u0430\u043c\u0438. \u0412\u0456\u043d \u0432\u0456\u0434\u043f\u043e\u0432\u0456\u0434\u0430\u0454 \u043c\u043e\u0432\u0456 \u0432\u0430\u0448\u043e\u0457 \u0441\u0438\u0441\u0442\u0435\u043c\u0438.",
+            "\u0429\u043e\u0431 \u0432\u0438\u0431\u0440\u0430\u0442\u0438 \u0456\u043d\u0448\u0443 \u043c\u043e\u0432\u0443, \u0432\u0456\u0434\u043a\u0440\u0438\u0439\u0442\u0435 \u041d\u0430\u043b\u0430\u0448\u0442\u0443\u0432\u0430\u043d\u043d\u044f \u0439 \u0432\u0438\u0431\u0435\u0440\u0456\u0442\u044c \u0457\u0457 \u0443 \u0441\u043f\u0438\u0441\u043a\u0443 \u00ab\u041c\u043e\u0432\u0430\u00bb.",
+            "\u041d\u0430\u0437\u0432\u0438 \u043f\u0456\u0441\u0435\u043d\u044c, \u0442\u0435\u043a\u0441\u0442\u0438 \u0439 \u043d\u0430\u0437\u0432\u0438 \u0430\u043a\u043e\u0440\u0434\u0456\u0432 \u0437\u0430\u043b\u0438\u0448\u0430\u044e\u0442\u044c\u0441\u044f \u0431\u0435\u0437 \u0437\u043c\u0456\u043d."
+          ]
+        },
+        "tr": {
+          "title": "StemTube sizin dilinizi konu\u015fuyor",
+          "items": [
+            "Aray\u00fcz art\u0131k 20 dilde mevcut. Sisteminizin dilini izler.",
+            "Ba\u015fka bir dil se\u00e7mek i\u00e7in Ayarlar'\u0131 a\u00e7\u0131n ve Dil listesinden se\u00e7in.",
+            "\u015eark\u0131 adlar\u0131, \u015fark\u0131 s\u00f6zleri ve akor adlar\u0131 oldu\u011fu gibi kal\u0131r."
+          ]
+        },
+        "ar": {
+          "title": "StemTube \u064a\u062a\u062d\u062f\u062b \u0644\u063a\u062a\u0643",
+          "items": [
+            "\u0623\u0635\u0628\u062d\u062a \u0627\u0644\u0648\u0627\u062c\u0647\u0629 \u0645\u062a\u0648\u0641\u0631\u0629 \u0628\u0640 20 \u0644\u063a\u0629. \u0648\u0647\u064a \u062a\u062a\u0628\u0639 \u0644\u063a\u0629 \u0646\u0638\u0627\u0645\u0643.",
+            "\u0644\u0627\u062e\u062a\u064a\u0627\u0631 \u0644\u063a\u0629 \u0623\u062e\u0631\u0649\u060c \u0627\u0641\u062a\u062d \u0627\u0644\u0625\u0639\u062f\u0627\u062f\u0627\u062a \u0648\u0627\u062e\u062a\u0631\u0647\u0627 \u0645\u0646 \u0642\u0627\u0626\u0645\u0629 \u0627\u0644\u0644\u063a\u0629.",
+            "\u062a\u0628\u0642\u0649 \u0639\u0646\u0627\u0648\u064a\u0646 \u0627\u0644\u0623\u063a\u0627\u0646\u064a \u0648\u0643\u0644\u0645\u0627\u062a\u0647\u0627 \u0648\u0623\u0633\u0645\u0627\u0621 \u0627\u0644\u0623\u0643\u0648\u0631\u062f\u0627\u062a \u0643\u0645\u0627 \u0647\u064a."
+          ]
+        },
+        "hi": {
+          "title": "StemTube \u0905\u092c \u0906\u092a\u0915\u0940 \u092d\u093e\u0937\u093e \u092e\u0947\u0902",
+          "items": [
+            "\u0907\u0902\u091f\u0930\u092b\u093c\u0947\u0938 \u0905\u092c 20 \u092d\u093e\u0937\u093e\u0913\u0902 \u092e\u0947\u0902 \u0909\u092a\u0932\u092c\u094d\u0927 \u0939\u0948\u0964 \u092f\u0939 \u0906\u092a\u0915\u0947 \u0938\u093f\u0938\u094d\u091f\u092e \u0915\u0940 \u092d\u093e\u0937\u093e \u0915\u0947 \u0905\u0928\u0941\u0938\u093e\u0930 \u091a\u0932\u0924\u093e \u0939\u0948\u0964",
+            "\u0926\u0942\u0938\u0930\u0940 \u092d\u093e\u0937\u093e \u091a\u0941\u0928\u0928\u0947 \u0915\u0947 \u0932\u093f\u090f \u0938\u0947\u091f\u093f\u0902\u0917 \u0916\u094b\u0932\u0947\u0902 \u0914\u0930 \u092d\u093e\u0937\u093e \u0938\u0942\u091a\u0940 \u092e\u0947\u0902 \u0938\u0947 \u091a\u0941\u0928\u0947\u0902\u0964",
+            "\u0917\u093e\u0928\u094b\u0902 \u0915\u0947 \u0936\u0940\u0930\u094d\u0937\u0915, \u0932\u093f\u0930\u093f\u0915\u094d\u0938 \u0914\u0930 \u0915\u0949\u0930\u094d\u0921 \u0915\u0947 \u0928\u093e\u092e \u091c\u0948\u0938\u0947 \u0939\u0948\u0902 \u0935\u0948\u0938\u0947 \u0939\u0940 \u0930\u0939\u0924\u0947 \u0939\u0948\u0902\u0964"
+          ]
+        },
+        "zh": {
+          "title": "StemTube \u8bf4\u60a8\u7684\u8bed\u8a00",
+          "items": [
+            "\u754c\u9762\u73b0\u5df2\u652f\u6301 20 \u79cd\u8bed\u8a00\uff0c\u5e76\u4f1a\u8ddf\u968f\u60a8\u7684\u7cfb\u7edf\u8bed\u8a00\u3002",
+            "\u5982\u9700\u9009\u62e9\u5176\u4ed6\u8bed\u8a00\uff0c\u8bf7\u6253\u5f00\u201c\u8bbe\u7f6e\u201d\uff0c\u5728\u201c\u8bed\u8a00\u201d\u5217\u8868\u4e2d\u9009\u62e9\u3002",
+            "\u6b4c\u66f2\u6807\u9898\u3001\u6b4c\u8bcd\u548c\u548c\u5f26\u540d\u79f0\u4fdd\u6301\u539f\u6837\u3002"
+          ]
+        },
+        "ja": {
+          "title": "StemTube\u304c\u3042\u306a\u305f\u306e\u8a00\u8a9e\u306b\u5bfe\u5fdc\u3057\u307e\u3057\u305f",
+          "items": [
+            "\u30a4\u30f3\u30bf\u30fc\u30d5\u30a7\u30fc\u30b9\u304c20\u8a00\u8a9e\u3067\u5229\u7528\u3067\u304d\u308b\u3088\u3046\u306b\u306a\u308a\u307e\u3057\u305f\u3002\u30b7\u30b9\u30c6\u30e0\u306e\u8a00\u8a9e\u306b\u5408\u308f\u305b\u3066\u8868\u793a\u3055\u308c\u307e\u3059\u3002",
+            "\u5225\u306e\u8a00\u8a9e\u3092\u9078\u3076\u306b\u306f\u3001\u8a2d\u5b9a\u3092\u958b\u304d\u3001\u8a00\u8a9e\u30ea\u30b9\u30c8\u304b\u3089\u9078\u3093\u3067\u304f\u3060\u3055\u3044\u3002",
+            "\u66f2\u540d\u3001\u6b4c\u8a5e\u3001\u30b3\u30fc\u30c9\u540d\u306f\u305d\u306e\u307e\u307e\u8868\u793a\u3055\u308c\u307e\u3059\u3002"
+          ]
+        },
+        "ko": {
+          "title": "StemTube\uac00 \ub0b4 \uc5b8\uc5b4\ub97c \uc9c0\uc6d0\ud569\ub2c8\ub2e4",
+          "items": [
+            "\uc774\uc81c \uc778\ud130\ud398\uc774\uc2a4\ub97c 20\uac1c \uc5b8\uc5b4\ub85c \uc0ac\uc6a9\ud560 \uc218 \uc788\uc2b5\ub2c8\ub2e4. \uc2dc\uc2a4\ud15c \uc5b8\uc5b4\ub97c \ub530\ub985\ub2c8\ub2e4.",
+            "\ub2e4\ub978 \uc5b8\uc5b4\ub97c \uc120\ud0dd\ud558\ub824\uba74 \uc124\uc815\uc744 \uc5f4\uace0 \uc5b8\uc5b4 \ubaa9\ub85d\uc5d0\uc11c \uace0\ub974\uc138\uc694.",
+            "\uace1 \uc81c\ubaa9, \uac00\uc0ac, \ucf54\ub4dc \uc774\ub984\uc740 \uadf8\ub300\ub85c \uc720\uc9c0\ub429\ub2c8\ub2e4."
+          ]
+        },
+        "th": {
+          "title": "StemTube \u0e1e\u0e39\u0e14\u0e20\u0e32\u0e29\u0e32\u0e02\u0e2d\u0e07\u0e04\u0e38\u0e13",
+          "items": [
+            "\u0e15\u0e2d\u0e19\u0e19\u0e35\u0e49\u0e2d\u0e34\u0e19\u0e40\u0e17\u0e2d\u0e23\u0e4c\u0e40\u0e1f\u0e0b\u0e21\u0e35\u0e43\u0e2b\u0e49\u0e40\u0e25\u0e37\u0e2d\u0e01 20 \u0e20\u0e32\u0e29\u0e32 \u0e41\u0e25\u0e30\u0e08\u0e30\u0e15\u0e32\u0e21\u0e20\u0e32\u0e29\u0e32\u0e02\u0e2d\u0e07\u0e23\u0e30\u0e1a\u0e1a\u0e02\u0e2d\u0e07\u0e04\u0e38\u0e13",
+            "\u0e2b\u0e32\u0e01\u0e15\u0e49\u0e2d\u0e07\u0e01\u0e32\u0e23\u0e40\u0e25\u0e37\u0e2d\u0e01\u0e20\u0e32\u0e29\u0e32\u0e2d\u0e37\u0e48\u0e19 \u0e43\u0e2b\u0e49\u0e40\u0e1b\u0e34\u0e14\u0e01\u0e32\u0e23\u0e15\u0e31\u0e49\u0e07\u0e04\u0e48\u0e32\u0e41\u0e25\u0e49\u0e27\u0e40\u0e25\u0e37\u0e2d\u0e01\u0e08\u0e32\u0e01\u0e23\u0e32\u0e22\u0e01\u0e32\u0e23\u0e20\u0e32\u0e29\u0e32",
+            "\u0e0a\u0e37\u0e48\u0e2d\u0e40\u0e1e\u0e25\u0e07 \u0e40\u0e19\u0e37\u0e49\u0e2d\u0e40\u0e1e\u0e25\u0e07 \u0e41\u0e25\u0e30\u0e0a\u0e37\u0e48\u0e2d\u0e04\u0e2d\u0e23\u0e4c\u0e14\u0e08\u0e30\u0e04\u0e07\u0e40\u0e14\u0e34\u0e21"
+          ]
+        },
+        "vi": {
+          "title": "StemTube n\u00f3i ng\u00f4n ng\u1eef c\u1ee7a b\u1ea1n",
+          "items": [
+            "Giao di\u1ec7n hi\u1ec7n c\u00f3 20 ng\u00f4n ng\u1eef v\u00e0 t\u1ef1 theo ng\u00f4n ng\u1eef h\u1ec7 th\u1ed1ng c\u1ee7a b\u1ea1n.",
+            "\u0110\u1ec3 ch\u1ecdn ng\u00f4n ng\u1eef kh\u00e1c, h\u00e3y m\u1edf C\u00e0i \u0111\u1eb7t v\u00e0 ch\u1ecdn trong danh s\u00e1ch Ng\u00f4n ng\u1eef.",
+            "T\u00ean b\u00e0i h\u00e1t, l\u1eddi b\u00e0i h\u00e1t v\u00e0 t\u00ean h\u1ee3p \u00e2m \u0111\u01b0\u1ee3c gi\u1eef nguy\u00ean."
+          ]
+        },
+        "id": {
+          "title": "StemTube kini berbahasa Anda",
+          "items": [
+            "Antarmuka kini tersedia dalam 20 bahasa. Bahasa mengikuti bahasa sistem Anda.",
+            "Untuk memilih bahasa lain, buka Pengaturan dan pilih di daftar Bahasa.",
+            "Judul lagu, lirik, dan nama kord tetap seperti aslinya."
+          ]
+        }
+      }
+    },
     {
       "id": 3,
       "date": "2026-12-20",
