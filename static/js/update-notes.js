@@ -7,18 +7,18 @@
  * once in a window when the app opens after an update, and at all times in
  * Settings > Updates. Closing the window records the entries as read.
  *
- * Each entry has a French and an English text; the browser language picks one.
+ * Each entry has its text in French and English ("fr", "en") and, under "texts",
+ * in any other language of the interface; the language of
+ * the interface (static/js/i18n.js) picks one, English when it is missing. The
+ * labels around the entries are written in English here and translated by
+ * i18n.js like the rest of the page.
  */
 (function () {
     'use strict';
 
-    const FRENCH = (navigator.language || '').toLowerCase().indexOf('fr') === 0;
-    const LABELS = FRENCH ? {
-        windowTitle: 'StemTube a été mis à jour',
-        intro: 'Ce que cette mise à jour apporte :',
-        close: 'OK',
-        latest: 'Dernières nouveautés'
-    } : {
+    const LANG = (window.StemTubeI18n && window.StemTubeI18n.lang)
+        || (navigator.language || 'en').toLowerCase().split('-')[0];
+    const LABELS = {
         windowTitle: 'StemTube was updated',
         intro: 'What this update brings:',
         close: 'OK',
@@ -31,9 +31,12 @@
         return d.innerHTML;
     }
 
-    // The entry in the user's language, or in the other one when it is missing.
+    // The entry in the user's language, or in English when it is missing.
     function textOf(entry) {
-        const text = (FRENCH ? entry.fr : entry.en) || entry.en || entry.fr;
+        // "fr" and "en" sit on the entry itself, the other languages under "texts"
+        // (a language code such as "id" would clash with the fields of the entry).
+        const own = (LANG === 'fr' || LANG === 'en') ? entry[LANG] : null;
+        const text = (entry.texts && entry.texts[LANG]) || own || entry.en || entry.fr;
         return (text && text.title && Array.isArray(text.items)) ? text : null;
     }
 
@@ -44,7 +47,7 @@
         // is the day before in every time zone west of Greenwich.
         const d = new Date(+m[1], +m[2] - 1, +m[3]);
         try {
-            return d.toLocaleDateString(FRENCH ? 'fr-FR' : undefined,
+            return d.toLocaleDateString(LANG,
                 { day: 'numeric', month: 'long', year: 'numeric' });
         } catch (e) {
             return iso;
@@ -81,7 +84,8 @@
     }
 
     function itemsHtml(text) {
-        return '<ul>' + text.items.map(i => '<li>' + esc(i) + '</li>').join('') + '</ul>';
+        // already in the user's language: i18n.js must leave it alone
+        return '<ul translate="no">' + text.items.map(i => '<li>' + esc(i) + '</li>').join('') + '</ul>';
     }
 
     // Entries as plain blocks: the window, and the result of "Check for updates".
@@ -90,7 +94,7 @@
             const text = textOf(entry);
             if (!text) return '';
             return '<div class="update-note">' +
-                '<div class="update-note-title">' + esc(text.title) +
+                '<div class="update-note-title" translate="no">' + esc(text.title) +
                 '<span class="update-note-date">' + esc(dateLabel(entry.date)) + '</span></div>' +
                 itemsHtml(text) + '</div>';
         }).join('');
@@ -122,7 +126,7 @@
         }
         box.innerHTML = '<h4>' + esc(LABELS.latest) + '</h4>' + entries.map((entry, i) => {
             const text = textOf(entry);
-            return '<details' + (i === 0 ? ' open' : '') + '><summary>' + esc(text.title) +
+            return '<details' + (i === 0 ? ' open' : '') + '><summary translate="no">' + esc(text.title) +
                 '<span class="update-note-date">' + esc(dateLabel(entry.date)) + '</span></summary>' +
                 itemsHtml(text) + '</details>';
         }).join('');

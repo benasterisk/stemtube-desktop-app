@@ -1,6 +1,172 @@
 {
   "notes": [
     {
+      "id": 4,
+      "date": "2026-12-21",
+      "fr": {
+        "title": "StemTube parle votre langue",
+        "items": [
+          "L'interface est désormais disponible en 20 langues. Elle suit la langue de votre système.",
+          "Pour choisir une autre langue, ouvrez les Paramètres et sélectionnez-la dans la liste Langue.",
+          "Les titres des morceaux, les paroles et les noms d'accords restent inchangés."
+        ]
+      },
+      "en": {
+        "title": "StemTube speaks your language",
+        "items": [
+          "The interface is now available in 20 languages. It follows the language of your system.",
+          "To choose another language, open Settings and pick it in the Language list.",
+          "Song titles, lyrics and chord names stay as they are."
+        ]
+      },
+      "texts": {
+        "es": {
+          "title": "StemTube habla tu idioma",
+          "items": [
+            "La interfaz ya está disponible en 20 idiomas. Sigue el idioma de tu sistema.",
+            "Para elegir otro idioma, abre Ajustes y selecciónalo en la lista Idioma.",
+            "Los títulos de las canciones, las letras y los nombres de los acordes no cambian."
+          ]
+        },
+        "de": {
+          "title": "StemTube spricht Ihre Sprache",
+          "items": [
+            "Die Oberfläche ist jetzt in 20 Sprachen verfügbar. Sie folgt der Sprache Ihres Systems.",
+            "Um eine andere Sprache zu wählen, öffnen Sie die Einstellungen und wählen Sie sie in der Liste „Sprache“ aus.",
+            "Songtitel, Songtexte und Akkordnamen bleiben unverändert."
+          ]
+        },
+        "pt": {
+          "title": "O StemTube fala o seu idioma",
+          "items": [
+            "A interface agora está disponível em 20 idiomas. Ela segue o idioma do seu sistema.",
+            "Para escolher outro idioma, abra as Configurações e selecione-o na lista Idioma.",
+            "Títulos de músicas, letras e nomes de acordes permanecem como estão."
+          ]
+        },
+        "it": {
+          "title": "StemTube parla la tua lingua",
+          "items": [
+            "L'interfaccia è ora disponibile in 20 lingue. Segue la lingua del tuo sistema.",
+            "Per scegliere un'altra lingua, apri le Impostazioni e selezionala nell'elenco Lingua.",
+            "I titoli dei brani, i testi e i nomi degli accordi restano invariati."
+          ]
+        },
+        "nl": {
+          "title": "StemTube spreekt jouw taal",
+          "items": [
+            "De interface is nu beschikbaar in 20 talen. Hij volgt de taal van je systeem.",
+            "Om een andere taal te kiezen, open je Instellingen en kies je die in de lijst Taal.",
+            "Titels van nummers, songteksten en akkoordnamen blijven ongewijzigd."
+          ]
+        },
+        "sv": {
+          "title": "StemTube talar ditt språk",
+          "items": [
+            "Gränssnittet finns nu på 20 språk. Det följer systemets språk.",
+            "Om du vill välja ett annat språk öppnar du Inställningar och väljer det i listan Språk.",
+            "Låttitlar, sångtexter och ackordnamn förblir oförändrade."
+          ]
+        },
+        "pl": {
+          "title": "StemTube mówi w Twoim języku",
+          "items": [
+            "Interfejs jest teraz dostępny w 20 językach. Dopasowuje się do języka systemu.",
+            "Aby wybrać inny język, otwórz Ustawienia i wybierz go z listy Język.",
+            "Tytuły utworów, teksty i nazwy akordów pozostają bez zmian."
+          ]
+        },
+        "ru": {
+          "title": "StemTube говорит на вашем языке",
+          "items": [
+            "Интерфейс теперь доступен на 20 языках. Он следует языку вашей системы.",
+            "Чтобы выбрать другой язык, откройте «Настройки» и выберите его в списке «Язык».",
+            "Названия песен, тексты и названия аккордов остаются без изменений."
+          ]
+        },
+        "uk": {
+          "title": "StemTube говорить вашою мовою",
+          "items": [
+            "Інтерфейс тепер доступний 20 мовами. Він відповідає мові вашої системи.",
+            "Щоб вибрати іншу мову, відкрийте Налаштування й виберіть її у списку «Мова».",
+            "Назви пісень, тексти й назви акордів залишаються без змін."
+          ]
+        },
+        "tr": {
+          "title": "StemTube sizin dilinizi konuşuyor",
+          "items": [
+            "Arayüz artık 20 dilde mevcut. Sisteminizin dilini izler.",
+            "Başka bir dil seçmek için Ayarlar'ı açın ve Dil listesinden seçin.",
+            "Şarkı adları, şarkı sözleri ve akor adları olduğu gibi kalır."
+          ]
+        },
+        "ar": {
+          "title": "StemTube يتحدث لغتك",
+          "items": [
+            "أصبحت الواجهة متوفرة بـ 20 لغة. وهي تتبع لغة نظامك.",
+            "لاختيار لغة أخرى، افتح الإعدادات واخترها من قائمة اللغة.",
+            "تبقى عناوين الأغاني وكلماتها وأسماء الأكوردات كما هي."
+          ]
+        },
+        "hi": {
+          "title": "StemTube अब आपकी भाषा में",
+          "items": [
+            "इंटरफ़ेस अब 20 भाषाओं में उपलब्ध है। यह आपके सिस्टम की भाषा के अनुसार चलता है।",
+            "दूसरी भाषा चुनने के लिए सेटिंग खोलें और भाषा सूची में से चुनें।",
+            "गानों के शीर्षक, लिरिक्स और कॉर्ड के नाम जैसे हैं वैसे ही रहते हैं।"
+          ]
+        },
+        "zh": {
+          "title": "StemTube 说您的语言",
+          "items": [
+            "界面现已支持 20 种语言，并会跟随您的系统语言。",
+            "如需选择其他语言，请打开“设置”，在“语言”列表中选择。",
+            "歌曲标题、歌词和和弦名称保持原样。"
+          ]
+        },
+        "ja": {
+          "title": "StemTubeがあなたの言語に対応しました",
+          "items": [
+            "インターフェースが20言語で利用できるようになりました。システムの言語に合わせて表示されます。",
+            "別の言語を選ぶには、設定を開き、言語リストから選んでください。",
+            "曲名、歌詞、コード名はそのまま表示されます。"
+          ]
+        },
+        "ko": {
+          "title": "StemTube가 내 언어를 지원합니다",
+          "items": [
+            "이제 인터페이스를 20개 언어로 사용할 수 있습니다. 시스템 언어를 따릅니다.",
+            "다른 언어를 선택하려면 설정을 열고 언어 목록에서 고르세요.",
+            "곡 제목, 가사, 코드 이름은 그대로 유지됩니다."
+          ]
+        },
+        "th": {
+          "title": "StemTube พูดภาษาของคุณ",
+          "items": [
+            "ตอนนี้อินเทอร์เฟซมีให้เลือก 20 ภาษา และจะตามภาษาของระบบของคุณ",
+            "หากต้องการเลือกภาษาอื่น ให้เปิดการตั้งค่าแล้วเลือกจากรายการภาษา",
+            "ชื่อเพลง เนื้อเพลง และชื่อคอร์ดจะคงเดิม"
+          ]
+        },
+        "vi": {
+          "title": "StemTube nói ngôn ngữ của bạn",
+          "items": [
+            "Giao diện hiện có 20 ngôn ngữ và tự theo ngôn ngữ hệ thống của bạn.",
+            "Để chọn ngôn ngữ khác, hãy mở Cài đặt và chọn trong danh sách Ngôn ngữ.",
+            "Tên bài hát, lời bài hát và tên hợp âm được giữ nguyên."
+          ]
+        },
+        "id": {
+          "title": "StemTube kini berbahasa Anda",
+          "items": [
+            "Antarmuka kini tersedia dalam 20 bahasa. Bahasa mengikuti bahasa sistem Anda.",
+            "Untuk memilih bahasa lain, buka Pengaturan dan pilih di daftar Bahasa.",
+            "Judul lagu, lirik, dan nama kord tetap seperti aslinya."
+          ]
+        }
+      }
+    },
+    {
       "id": 3,
       "date": "2026-12-20",
       "fr": {

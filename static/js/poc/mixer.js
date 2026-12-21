@@ -100,7 +100,7 @@ const Mixer = {
       const midiInfo = isMidi && view.meta && view.meta.midi && view.meta.midi[name];
       const midiTitle = (midiInfo && midiInfo.title) || name.replace(/_midi$/,"");
       const shown = isMidi
-        ? `<span class="midi-name" data-midi-name="${name}" title="${midiTitle} — piste MIDI de ${name.replace(/_midi$/,"")}">${midiTitle}</span><span class="midi-tag">MIDI</span><button class="midi-swap" data-midi="${name}" title="Jouer cette piste MIDI à la place de la piste audio (et inversement)">⇄</button><button class="midi-set" data-midi="${name}" title="Piste MIDI : mode, instrument, édition des notes">♪</button>`
+        ? `<span class="midi-name" data-midi-name="${name}" title="${midiTitle} — MIDI track of ${name.replace(/_midi$/,"")}">${midiTitle}</span><span class="midi-tag">MIDI</span><button class="midi-swap" data-midi="${name}" title="Play this MIDI track instead of the audio track (and back)">⇄</button><button class="midi-set" data-midi="${name}" title="MIDI track: mode, instrument, note editing">♪</button>`
         : name;
       const recBtn = (name==="metronome" || isMidi) ? "" :
         `<button class="rec" data-act="rec" data-n="${name}" title="Record this track (coming soon: mic source, monitoring & effects)"><span class="dot"></span></button>`;

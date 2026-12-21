@@ -1,4 +1,4 @@
-// premix.js — "Pré-mix" button of the mixer toolbar.
+// premix.js — "Pre-mix" button of the mixer toolbar.
 // Once the user has chosen what plays (mute, solo, a MIDI track instead of its audio
 // stem), this redoes the mix of exactly those tracks: the server cleans, shapes and
 // balances them in a mixing style and writes them as a NEW song with independent
@@ -44,18 +44,18 @@ const PreMix = {
     const playing = this.audible();
     const label = n => /_midi$/.test(n) ? MidiTracks.title(n) + " (MIDI)" : n.replace(/_/g, " ");
     pop.innerHTML = `
-      <div class="midi-pop-title">Pré-mix</div>
-      <div class="midi-pop-lab">Refait le mix des pistes qui jouent en ce moment, dans une copie du morceau à
-        pistes indépendantes : nettoyage, égalisation, équilibre et placement selon le style. Pas de mix
-        stéréo figé ni de mastering ; l'original n'est pas modifié. Une piste MIDI qui joue en même
-        temps que sa piste audio, ou dont vous avez choisi l'instrument, reste une piste à part,
-        au nom de son instrument.</div>
-      <div class="midi-pop-lab"><b>${playing.length} piste${playing.length > 1 ? "s" : ""}</b> :
-        ${playing.length ? playing.map(label).join(", ") : "aucune (réactivez au moins une piste)"}</div>
+      <div class="midi-pop-title">Pre-mix</div>
+      <div class="midi-pop-lab">Mixes the tracks that are playing right now again, into a copy of the song
+        with independent tracks: cleaning, EQ, balance and placement in the chosen style. No frozen
+        stereo mix and no mastering; the original is not modified. A MIDI track that plays together
+        with its audio track, or whose instrument you chose, stays a track of its own, named after
+        its instrument.</div>
+      <div class="midi-pop-lab"><b>${playing.length} track${playing.length > 1 ? "s" : ""}</b>:
+        ${playing.length ? playing.map(label).join(", ") : "none (unmute at least one track)"}</div>
       <div class="midi-q">
-        <label>Style de mixage <select class="premix-style"><option>…</option></select></label>
+        <label>Mixing style <select class="premix-style"><option>…</option></select></label>
       </div>
-      <button class="midi-pop-gen premix-go" ${playing.length ? "" : "disabled"}>Créer le pré-mix</button>
+      <button class="midi-pop-gen premix-go" ${playing.length ? "" : "disabled"}>Create the pre-mix</button>
       <span class="midi-pop-status"></span>`;
     document.body.appendChild(pop);
     const r = anchor.getBoundingClientRect();
@@ -71,7 +71,7 @@ const PreMix = {
       sel.innerHTML = this._styles.styles.map(s =>
         `<option value="${s.key}" ${s.key === want ? "selected" : ""}>${s.label}</option>`).join("");
     }catch(e){
-      pop.querySelector(".midi-pop-status").textContent = "Styles indisponibles : " + e.message;
+      pop.querySelector(".midi-pop-status").textContent = "Styles unavailable: " + e.message;
       pop.querySelector(".premix-go").disabled = true;
     }
   },
@@ -88,18 +88,18 @@ const PreMix = {
       for(;;){
         await new Promise(res => setTimeout(res, 1500));
         const j = await API.premixStatus(job);
-        if(j.state === "running"){ status.textContent = `${Math.round(j.progress || 0)} % — ${j.message || ""}`; continue; }
-        if(j.state === "error") throw new Error(j.error || "erreur");
+        if(j.state === "running"){ status.textContent = `${Math.round(j.progress || 0)}% — ${j.message || ""}`; continue; }
+        if(j.state === "error") throw new Error(j.error || "error");
         result = j.result; break;
       }
       status.innerHTML = "";
       const dropped = Object.entries(result.cleaning || {}).filter(([, c]) => c.state !== "kept")
-        .map(([n, c]) => `${n.replace(/_/g, " ")} (${c.state === "empty" ? "vide" : c.state === "bleed" ? "repisse seule" : "fondue dans une autre"})`);
+        .map(([n, c]) => `${n.replace(/_/g, " ")} (${c.state === "empty" ? "empty" : c.state === "bleed" ? "bleed only" : "merged into another track"})`);
       const done = document.createElement("span");
-      done.textContent = `Pré-mix créé : ${result.title} — ${result.stems.length} pistes` +
-        (dropped.length ? `. Écartées au nettoyage : ${dropped.join(", ")}` : "") + ". ";
+      done.textContent = `Pre-mix created: ${result.title} — ${result.stems.length} tracks` +
+        (dropped.length ? `. Left out by the cleaning: ${dropped.join(", ")}` : "") + ". ";
       const go = document.createElement("button");
-      go.className = "midi-pop-gen"; go.textContent = "Ouvrir le pré-mix";
+      go.className = "midi-pop-gen"; go.textContent = "Open the pre-mix";
       go.onclick = () => {
         if(window.Loader) Loader.persist();
         try{
@@ -110,9 +110,9 @@ const PreMix = {
         location.href = "/mixer?extraction_id=" + encodeURIComponent(result.extraction_id);
       };
       status.appendChild(done); status.appendChild(go);
-      if(window.UI && UI.status) UI.status(`Pré-mix créé : ${result.title}`);
+      if(window.UI && UI.status) UI.status(`Pre-mix created: ${result.title}`);
     }catch(e){
-      status.textContent = "Échec : " + e.message;
+      status.textContent = "Failed: " + e.message;
     }finally{
       btn.disabled = false;
     }

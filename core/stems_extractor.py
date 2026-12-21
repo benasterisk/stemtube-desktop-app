@@ -125,8 +125,8 @@ def check_gpu_for_model(model_name: str) -> Dict[str, Any]:
     if mem is None:
         return {
             "available": False, "total_gb": 0.0, "free_gb": 0.0, "needed_gb": needed_gb,
-            "reason": "Aucun GPU CUDA detecte. Ce niveau de separation necessite une carte "
-                      "graphique NVIDIA. Choisissez un modele moins exigeant.",
+            "reason": "No CUDA GPU detected. This separation level needs an NVIDIA "
+                      "graphics card. Choose a less demanding model.",
         }
 
     free_gb, total_gb = mem
@@ -137,10 +137,10 @@ def check_gpu_for_model(model_name: str) -> Dict[str, Any]:
     if total_gb < needed_gb:
         result["available"] = False
         result["reason"] = (
-            f"Desole, votre carte graphique ne dispose pas d'assez de memoire pour ce "
-            f"niveau de separation. Elle possede {total_gb:.1f} Go de VRAM alors que "
-            f"{needed_gb:.1f} Go sont necessaires. Veuillez choisir un modele de "
-            f"separation moins exigeant."
+            f"Sorry, your graphics card does not have enough memory for this "
+            f"separation level. It has {total_gb:.1f} GB of VRAM while "
+            f"{needed_gb:.1f} GB are needed. Please choose a less demanding "
+            f"separation model."
         )
         return result
 
@@ -149,10 +149,10 @@ def check_gpu_for_model(model_name: str) -> Dict[str, Any]:
     # launch path frees what it can and re-checks. The UI warns with this text.
     if free_gb < needed_gb:
         result["reason"] = (
-            f"Memoire GPU insuffisante pour le moment : {free_gb:.1f} Go libres sur "
-            f"{total_gb:.1f} Go, {needed_gb:.1f} Go necessaires. Fermez les applications "
-            f"qui utilisent le GPU (jeux, navigateur, montage video) avant de lancer "
-            f"l'extraction."
+            f"Not enough GPU memory at the moment: {free_gb:.1f} GB free out of "
+            f"{total_gb:.1f} GB, {needed_gb:.1f} GB needed. Close the applications "
+            f"that use the GPU (games, browser, video editing) before starting "
+            f"the extraction."
         )
     else:
         result["reason"] = None
@@ -618,8 +618,8 @@ class StemsExtractor:
         status = check_gpu_for_model(model_name)
         if not self.using_gpu:
             status["available"] = False
-            status["reason"] = ("L'extraction GPU est desactivee dans les parametres. "
-                                "Activez-la pour utiliser ce niveau de separation.")
+            status["reason"] = ("GPU extraction is disabled in the settings. "
+                                "Enable it to use this separation level.")
         return status
 
     def _acquire_msst_slot(self, item: ExtractionItem) -> bool:
@@ -645,8 +645,8 @@ class StemsExtractor:
         mem = _cuda_memory_gb()
         if mem is None:
             raise RuntimeError(
-                "Aucun GPU CUDA detecte. Ce niveau de separation necessite une carte "
-                "graphique NVIDIA. Veuillez choisir un modele moins exigeant."
+                "No CUDA GPU detected. This separation level needs an NVIDIA "
+                "graphics card. Please choose a less demanding model."
             )
 
         free_gb, total_gb = mem
@@ -654,10 +654,10 @@ class StemsExtractor:
         # The card physically cannot do it -> clear refusal, no retry.
         if total_gb < needed_gb:
             raise RuntimeError(
-                f"Desole, votre carte graphique ne dispose pas d'assez de memoire pour ce "
-                f"niveau de separation. Elle possede {total_gb:.1f} Go de VRAM alors que "
-                f"{needed_gb:.1f} Go sont necessaires. Veuillez choisir un modele de "
-                f"separation moins exigeant."
+                f"Sorry, your graphics card does not have enough memory for this "
+                f"separation level. It has {total_gb:.1f} GB of VRAM while "
+                f"{needed_gb:.1f} GB are needed. Please choose a less demanding "
+                f"separation model."
             )
 
         if free_gb >= needed_gb:
@@ -679,10 +679,10 @@ class StemsExtractor:
             return
 
         raise RuntimeError(
-            f"Memoire GPU insuffisante : {free_gb:.1f} Go libres sur {total_gb:.1f} Go, "
-            f"{needed_gb:.1f} Go necessaires. Fermez les applications qui utilisent le GPU "
-            f"(jeux, navigateur, montage video) puis reessayez, ou choisissez un modele de "
-            f"separation moins exigeant."
+            f"Not enough GPU memory: {free_gb:.1f} GB free out of {total_gb:.1f} GB, "
+            f"{needed_gb:.1f} GB needed. Close the applications that use the GPU "
+            f"(games, browser, video editing) then try again, or choose a less demanding "
+            f"separation model."
         )
 
     def _extraction_thread(self, item: ExtractionItem):
@@ -761,9 +761,9 @@ class StemsExtractor:
                     # GPU-only by design: no CPU fallback for this pipeline.
                     if self.device.type != 'cuda':
                         raise RuntimeError(
-                            "Ce niveau de separation necessite un GPU CUDA. Activez "
-                            "l'extraction GPU dans les parametres ou choisissez un autre "
-                            "modele."
+                            "This separation level needs a CUDA GPU. Enable GPU "
+                            "extraction in the settings or choose another "
+                            "model."
                         )
                     # Verify FREE VRAM (and free some if needed) before we commit.
                     self._ensure_msst_vram(item)
@@ -860,7 +860,7 @@ class StemsExtractor:
                 if engine == "msst":
                     # Only one fine extraction may hold the GPU at a time.
                     if not self._acquire_msst_slot(item):
-                        raise RuntimeError("Extraction annulee par l'utilisateur")
+                        raise RuntimeError("Extraction cancelled by user")
                     msst_locked = True
 
                 # Run demucs.separate as a subprocess.
@@ -1053,14 +1053,14 @@ class StemsExtractor:
                     if _is_cuda_oom(error_output):
                         needed_gb = _msst_min_vram_gb(item.model_name)
                         mem = _cuda_memory_gb()
-                        detail = (f" ({mem[0]:.1f} Go libres sur {mem[1]:.1f} Go)"
+                        detail = (f" ({mem[0]:.1f} GB free out of {mem[1]:.1f} GB)"
                                   if mem else "")
                         raise Exception(
-                            f"Memoire GPU insuffisante pendant l'extraction{detail} : ce "
-                            f"niveau de separation necessite environ {needed_gb:.1f} Go de "
-                            f"VRAM libre. Fermez les applications qui utilisent le GPU "
-                            f"(jeux, navigateur, montage video) puis reessayez, ou "
-                            f"choisissez un modele de separation moins exigeant."
+                            f"Not enough GPU memory during the extraction{detail}: this "
+                            f"separation level needs about {needed_gb:.1f} GB of "
+                            f"free VRAM. Close the applications that use the GPU "
+                            f"(games, browser, video editing) then try again, or "
+                            f"choose a less demanding separation model."
                         )
                     raise Exception(f"Demucs exited with code {return_code}. Output:\n{error_output}")
                 

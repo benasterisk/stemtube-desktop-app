@@ -1,7 +1,7 @@
 // midi.js — MIDI companion tracks ("<stem>_midi") in the mixer.
 // Each one is an audio file the server renders from the notes of its stem. Here:
 //  - the lane of a MIDI track shows its notes (piano roll) instead of a waveform;
-//  - the ♪ button of a track opens a popover: mode (Normal / Simplifié, for the stems
+//  - the ♪ button of a track opens a popover: mode (Normal / Simplified, for the stems
 //    that play chords or arpeggios), instrument, note editor (midi-editor.js);
 //  - the ⇄ button plays the MIDI track INSTEAD of its audio stem (and back);
 //  - the ♪ button of the toolbar holds the presets (which tracks play as audio, which
@@ -16,12 +16,12 @@ const MidiTracks = {
   BLEED_LIMIT: 0.25,    // share of a stem that is bleed above which its MIDI replaces it
 
   PRESETS: [
-    { id: "audio", label: "Audio seul", hint: "Toutes les pistes audio, pistes MIDI coupées" },
-    { id: "midi_voice", label: "MIDI + voix", hint: "Les instruments joués en MIDI, la voix réelle" },
-    { id: "midi_drums", label: "Batterie MIDI + audio", hint: "La batterie jouée en MIDI, le reste en audio" },
-    { id: "repair", label: "Voix + MIDI sur les pistes abîmées",
-      hint: "Remplace par leur MIDI les pistes pleines de repisse, garde les autres en audio" },
-    { id: "double", label: "Audio + MIDI (doublage)", hint: "Chaque piste audio doublée par sa piste MIDI" },
+    { id: "audio", label: "Audio only", hint: "Every audio track, MIDI tracks muted" },
+    { id: "midi_voice", label: "MIDI + vocals", hint: "The instruments played as MIDI, the real vocals" },
+    { id: "midi_drums", label: "MIDI drums + audio", hint: "The drums played as MIDI, everything else as audio" },
+    { id: "repair", label: "Vocals + MIDI on the damaged tracks",
+      hint: "Replaces the tracks that are full of bleed with their MIDI, keeps the others as audio" },
+    { id: "double", label: "Audio + MIDI (doubling)", hint: "Every audio track doubled by its MIDI track" },
   ],
 
   isMidi(name){ return /_midi$/.test(name || ""); },
@@ -34,7 +34,7 @@ const MidiTracks = {
     if(!el) return;
     const info = this.info(name);
     el.textContent = (info && info.title) || this.parent(name);
-    el.title = `${this.title(name)} — piste MIDI de ${this.parent(name)}`;
+    el.title = `${this.title(name)} — MIDI track of ${this.parent(name)}`;
   },
   info(name){ const m = this.view && this.view.meta && this.view.meta.midi; return m ? m[name] : null; },
   job(){ return this.view && this.view.meta && this.view.meta.job; },
@@ -55,7 +55,7 @@ const MidiTracks = {
       if(cv && !cv._midiDbl){
         cv._midiDbl = true;
         cv.addEventListener("dblclick", () => { if(window.MidiEditor) MidiEditor.open(name); });
-        cv.title = "Double-clic : éditer les notes";
+        cv.title = "Double-click: edit the notes";
       }
     });
     this._wireToolbar();
@@ -159,7 +159,7 @@ const MidiTracks = {
     this.engine.setMute(a.name, on);
     this.engine.setMute(name, !on);
     this._synced();
-    this.status(on ? `${this.parent(name)} : la piste MIDI remplace l'audio` : `${this.parent(name)} : retour à l'audio`);
+    this.status(on ? `${this.parent(name)}: the MIDI track replaces the audio` : `${this.parent(name)}: back to the audio`);
   },
   refreshSwapButtons(){
     document.querySelectorAll("#left-tracks .midi-swap").forEach(b =>
@@ -203,8 +203,8 @@ const MidiTracks = {
     this._synced();
     const p = this.PRESETS.find(x => x.id === id);
     if(id === "repair" && !replaced)
-      this.status("Aucune piste ne dépasse le seuil de repisse mesuré : utilisez ⇄ sur la piste à remplacer.");
-    else this.status(`Preset « ${p ? p.label : id} » appliqué` + (replaced ? ` (${replaced} piste${replaced > 1 ? "s" : ""} en MIDI)` : ""));
+      this.status("No track is above the measured bleed threshold: use ⇄ on the track to replace.");
+    else this.status(`Preset “${p ? p.label : id}” applied` + (replaced ? ` (${replaced} track${replaced > 1 ? "s" : ""} as MIDI)` : ""));
   },
 
   // ── per-track popover ──
@@ -219,29 +219,29 @@ const MidiTracks = {
     const modes = (info.modes || []).length > 1 ? `
       <div class="midi-pop-lab">Mode</div>
       <div class="midi-pop-modes">
-        <button data-mode="normal" title="Toutes les notes jouées">Normal</button>
-        <button data-mode="simple" title="Accords plaqués, un par changement d'accord et par mesure">Simplifié</button>
+        <button data-mode="normal" title="Every note that is played">Normal</button>
+        <button data-mode="simple" title="Block chords, one per chord change and per bar">Simplified</button>
       </div>` : "";
     const opt = (it) => `<option value="${it.id}">${it.label}</option>`;
     const rec = (info.options && info.options.recommended) || [];
     const groups = (info.options && info.options.groups) || [];
     const bleed = Math.round((info.bleed || 0) * 100);
     pop.innerHTML = `
-      <div class="midi-pop-title">Piste MIDI — ${this.parent(name).replace(/_/g, " ")}</div>
-      ${info.named ? `<div class="midi-pop-lab">Nommée d’après son instrument : ${info.title}</div>` : ""}
-      <div class="midi-pop-lab">${info.notes} notes${bleed >= 10 ? ` · piste audio : ${bleed} % de repisse` : ""}</div>
+      <div class="midi-pop-title">MIDI track — ${this.parent(name).replace(/_/g, " ")}</div>
+      ${info.named ? `<div class="midi-pop-lab">Named after its instrument: ${info.title}</div>` : ""}
+      <div class="midi-pop-lab">${info.notes} notes${bleed >= 10 ? ` · audio track: ${bleed}% bleed` : ""}</div>
       ${modes}
       <div class="midi-pop-lab">Instrument</div>
       <select class="midi-pop-inst">
-        ${rec.length ? `<optgroup label="Conseillés pour cette piste">${rec.map(opt).join("")}</optgroup>` : ""}
+        ${rec.length ? `<optgroup label="Recommended for this track">${rec.map(opt).join("")}</optgroup>` : ""}
         ${groups.map(g => `<optgroup label="${g.label}">${g.items.map(opt).join("")}</optgroup>`).join("")}
       </select>
       <div class="midi-pop-row">
-        <button class="midi-pop-edit" title="Ouvrir le piano-roll : déplacer, ajouter, supprimer, quantiser les notes">Éditer les notes</button>
-        <button class="midi-pop-swap" title="Jouer cette piste MIDI à la place de la piste audio (et inversement)">⇄ À la place de l'audio</button>
+        <button class="midi-pop-edit" title="Open the piano roll: move, add, delete, quantize notes">Edit the notes</button>
+        <button class="midi-pop-swap" title="Play this MIDI track instead of the audio track (and back)">⇄ Instead of the audio</button>
       </div>
       <div class="midi-pop-foot">
-        <a class="midi-pop-dl" href="#" download>Télécharger le .mid</a>
+        <a class="midi-pop-dl" href="#" download>Download the .mid</a>
         <span class="midi-pop-status"></span>
       </div>`;
     document.body.appendChild(pop);
@@ -279,17 +279,17 @@ const MidiTracks = {
     const status = pop && pop.querySelector(".midi-pop-status");
     const controls = pop ? pop.querySelectorAll("select,button") : [];
     controls.forEach(c => c.disabled = true);
-    if(status) status.textContent = "Rendu en cours…";
+    if(status) status.textContent = "Rendering…";
     try{
       const r = await API.setMidiTrack(job, Object.assign({ stem: name }, change));
       await this.afterRender(name, r);
       if(window.MidiEditor && MidiEditor.name === name) MidiEditor.reload();
-      this.status(`Piste MIDI ${this.parent(name)} : ${r.track.instrument_label}` +
-        (r.track.mode === "simple" ? " (simplifié)" : ""));
+      this.status(`MIDI track ${this.parent(name)}: ${r.track.instrument_label}` +
+        (r.track.mode === "simple" ? " (simplified)" : ""));
       if(status) status.textContent = "";
     }catch(e){
       console.warn("[midi] change failed:", e);
-      if(status) status.textContent = "Échec : " + e.message;
+      if(status) status.textContent = "Failed: " + e.message;
     }finally{
       controls.forEach(c => c.disabled = false);
       this._reflect(name);
@@ -312,38 +312,38 @@ const MidiTracks = {
     const menu = document.createElement("div");
     menu.className = "midi-pop midi-menu";
     const presets = has ? `
-      <div class="midi-pop-lab">Presets — qui joue en audio, qui joue en MIDI</div>
+      <div class="midi-pop-lab">Presets — which tracks play as audio, which as MIDI</div>
       <div class="midi-presets">
         ${this.PRESETS.map(p => `<button data-preset="${p.id}" title="${p.hint}">${p.label}</button>`).join("")}
       </div>
-      <div class="midi-pop-sep"></div>` : `<div class="midi-pop-lab">Ce morceau n'a pas encore de pistes MIDI.</div>`;
+      <div class="midi-pop-sep"></div>` : `<div class="midi-pop-lab">This song has no MIDI tracks yet.</div>`;
     menu.innerHTML = `
-      <div class="midi-pop-title">Pistes MIDI</div>
+      <div class="midi-pop-title">MIDI tracks</div>
       ${presets}
-      ${has ? `<a class="midi-pop-dl" href="/api/midi/${encodeURIComponent(this.job())}/file/song.mid" download>Télécharger le MIDI du morceau</a>` : ""}
-      <button class="midi-pop-gen">${has ? "Recréer les pistes MIDI" : "Créer les pistes MIDI"}</button>
+      ${has ? `<a class="midi-pop-dl" href="/api/midi/${encodeURIComponent(this.job())}/file/song.mid" download>Download the MIDI of the song</a>` : ""}
+      <button class="midi-pop-gen">${has ? "Rebuild the MIDI tracks" : "Create the MIDI tracks"}</button>
       <div class="midi-pop-sep"></div>
-      <div class="midi-pop-lab">Quantiser le morceau : crée une copie « Recalé » sur une grille régulière.
-        Les notes MIDI sont calées sur la grille et toutes les pistes audio (la voix aussi) sont
-        étirées pour suivre.</div>
+      <div class="midi-pop-lab">Quantize the song: creates a “Retimed” copy on a regular grid.
+        The MIDI notes are snapped to the grid and every audio track (the vocals too) is
+        stretched to follow.</div>
       <div class="midi-q">
-        <label>Grille des notes
+        <label>Note grid
           <select class="midi-q-div">
-            <option value="1/4">noire</option><option value="1/8">croche</option>
-            <option value="1/16" selected>double croche</option>
-            <option value="1/8T">triolet de croches</option><option value="1/16T">triolet de doubles</option>
+            <option value="1/4">quarter note</option><option value="1/8">eighth note</option>
+            <option value="1/16" selected>sixteenth note</option>
+            <option value="1/8T">eighth-note triplet</option><option value="1/16T">sixteenth-note triplet</option>
           </select></label>
         <label>Audio
           <select class="midi-q-follow">
-            <option value="beat" selected>chaque temps au carré</option>
-            <option value="bar">tempo seulement (garde le groove)</option>
+            <option value="beat" selected>every beat on the grid</option>
+            <option value="bar">tempo only (keeps the groove)</option>
           </select></label>
-        <label>Force
+        <label>Strength
           <select class="midi-q-strength">
-            <option value="1" selected>100 %</option><option value="0.75">75 %</option><option value="0.5">50 %</option>
+            <option value="1" selected>100%</option><option value="0.75">75%</option><option value="0.5">50%</option>
           </select></label>
       </div>
-      <button class="midi-pop-gen midi-q-go">Quantiser (copie recalée)</button>
+      <button class="midi-pop-gen midi-q-go">Quantize (retimed copy)</button>
       <span class="midi-pop-status"></span>`;
     document.body.appendChild(menu);
     const r = anchor.getBoundingClientRect();
@@ -361,9 +361,9 @@ const MidiTracks = {
     const btn = menu.querySelector(".midi-pop-gen:not(.midi-q-go)");
     const edited = this.names().some(n => ((this.info(n) || {}).edited || []).length);
     let keep = false;
-    if(edited) keep = window.confirm("Certaines pistes ont des notes modifiées à la main.\n\n" +
-      "OK : garder vos notes, modes et sons (seuls les niveaux et le rendu sont refaits).\n" +
-      "Annuler : tout retranscrire depuis l'audio (vos modifications sont perdues).");
+    if(edited) keep = window.confirm("Some tracks have notes that were edited by hand.\n\n" +
+      "OK: keep your notes, modes and sounds (only the levels and the render are redone).\n" +
+      "Cancel: transcribe everything again from the audio (your edits are lost).");
     btn.disabled = true;
     try{
       await API.generateMidi(job, keep);
@@ -372,15 +372,15 @@ const MidiTracks = {
         await new Promise(res => setTimeout(res, 1500));
         const s = await API.midiTracks(job);
         const j = (s && s.job) || {};
-        if(j.state === "running"){ status.textContent = `Transcription… ${j.progress || 0}% ${j.message || ""}`; continue; }
-        if(j.state === "error") throw new Error(j.error || "erreur");
+        if(j.state === "running"){ status.textContent = `Transcribing… ${j.progress || 0}% ${j.message || ""}`; continue; }
+        if(j.state === "error") throw new Error(j.error || "error");
         break;
       }
-      status.textContent = "Terminé, rechargement…";
+      status.textContent = "Done, reloading…";
       if(window.Loader) Loader.persist();
       location.reload();
     }catch(e){
-      status.textContent = "Échec : " + e.message;
+      status.textContent = "Failed: " + e.message;
       btn.disabled = false;
     }
   },
@@ -400,15 +400,15 @@ const MidiTracks = {
       for(;;){
         await new Promise(res => setTimeout(res, 1500));
         const j = await API.retimeStatus(job);
-        if(j.state === "running"){ status.textContent = `${Math.round(j.progress || 0)} % — ${j.message || ""}`; continue; }
-        if(j.state === "error") throw new Error(j.error || "erreur");
+        if(j.state === "running"){ status.textContent = `${Math.round(j.progress || 0)}% — ${j.message || ""}`; continue; }
+        if(j.state === "error") throw new Error(j.error || "error");
         result = j.result; break;
       }
       status.innerHTML = "";
       const done = document.createElement("span");
-      done.textContent = `Copie créée : ${result.title} (${result.bpm} BPM, dérive corrigée ±${Math.round(result.drift_ms)} ms). `;
+      done.textContent = `Copy created: ${result.title} (${result.bpm} BPM, drift corrected ±${Math.round(result.drift_ms)} ms). `;
       const go = document.createElement("button");
-      go.className = "midi-pop-gen"; go.textContent = "Ouvrir la copie";
+      go.className = "midi-pop-gen"; go.textContent = "Open the copy";
       go.onclick = () => {
         if(window.Loader) Loader.persist();
         try{
@@ -419,9 +419,9 @@ const MidiTracks = {
         location.href = "/mixer?extraction_id=" + encodeURIComponent(result.extraction_id);
       };
       status.appendChild(done); status.appendChild(go);
-      this.status(`Morceau recalé : ${result.title}`);
+      this.status(`Song retimed: ${result.title}`);
     }catch(e){
-      status.textContent = "Échec : " + e.message;
+      status.textContent = "Failed: " + e.message;
     }finally{
       btn.disabled = false;
     }

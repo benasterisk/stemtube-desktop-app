@@ -2,6 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<!-- The interface in the user's language: first, so that no English text is shown before it runs. -->
+<script src="{{ url_for('static', filename='js/i18n.js') }}?v={{ cache_buster|default(range(1, 99999999)|random) }}"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>StemTube Mixer</title>
 <style>
@@ -685,26 +687,26 @@
   <button id="playBtn" disabled title="Play / Pause"><span class="ico">▶</span></button>
   <button id="fromStartBtn" disabled title="Play from the Start marker (with count-in)"><span class="ico">⚑</span></button>
   <button id="stopBtn" disabled title="Stop and rewind to start"><span class="ico">■</span></button>
-  <button id="loopBtn" class="toggle" disabled title="Loop — glisse sur une piste pour définir une zone à boucler, puis active le bouclage"><span class="ico">🔁</span></button>
+  <button id="loopBtn" class="toggle" disabled title="Loop — hold Shift and drag on the ruler or a waveform to set the region, then enable looping"><span class="ico">🔁</span></button>
   <span class="loop-fields">
     <span class="loop-label">Loop</span>
-    <input id="loopAInput" class="loop-input" type="text" inputmode="text" placeholder="début"
-           title="Début de la loop — timecode (1:23.45) ou mesure (b17, b17.3)">
+    <input id="loopAInput" class="loop-input" type="text" inputmode="text" placeholder="start"
+           title="Loop start — timecode (1:23.45) or bar (b17, b17.3)">
     <span class="loop-sep">→</span>
-    <input id="loopBInput" class="loop-input" type="text" inputmode="text" placeholder="fin"
-           title="Fin de la loop — timecode (1:23.45) ou mesure (b17, b17.3)">
-    <button id="loopClearBtn" class="loop-clear" title="Effacer la loop">✕</button>
+    <input id="loopBInput" class="loop-input" type="text" inputmode="text" placeholder="end"
+           title="Loop end — timecode (1:23.45) or bar (b17, b17.3)">
+    <button id="loopClearBtn" class="loop-clear" title="Clear the loop">✕</button>
   </span>
-  <button id="recordBtn" disabled title="Enregistrer (armer une piste d'abord)"><span class="dot"></span></button>
-  <button id="addTrackBtn" disabled title="Ajouter une piste d'enregistrement"><span class="ico">＋</span></button>
-  <span class="time" id="latency-value" title="Latence d'enregistrement compensée" style="min-width:auto"></span>
+  <button id="recordBtn" disabled title="Record (arm a track first)"><span class="dot"></span></button>
+  <button id="addTrackBtn" disabled title="Add a recording track"><span class="ico">＋</span></button>
+  <span class="time" id="latency-value" title="Compensated recording latency" style="min-width:auto"></span>
 
   <span class="sep"></span>
 
   <!-- Intro detection + count-in -->
   <button id="detectIntroBtn" class="toggle" disabled title="Detect Intro — find the real song start, erase the pre-intro metronome, bake a count-in into the metronome track"><span class="ico">🔍</span></button>
   <button id="precountBtn" class="toggle" disabled title="Count-in beats to play: Off → 2 → 4 → 8"><span class="ico">⏱</span><span class="lbl">Off</span></button>
-  <button id="stopMetroBtn" class="toggle" disabled title="Fin du métronome — le clic s'arrête à cette position, les pistes continuent. Clic = poser/retirer à la tête de lecture (Ctrl-clic sur une piste pour la placer)."><span class="ico">⏹</span></button>
+  <button id="stopMetroBtn" class="toggle" disabled title="Metronome stop — the click stops at this position, the tracks keep playing. Click = set/remove at the playhead (Ctrl-click a track to place it)."><span class="ico">⏹</span></button>
 
   <span class="sep"></span>
 
@@ -763,9 +765,9 @@
     <span class="sep"></span>
 
     <!-- Export (placeholder, wired later) -->
-    <button id="premixBtn" disabled title="Pré-mix : refait le mix des pistes qui jouent (mute, solo, MIDI à la place de l'audio) dans une copie à pistes indépendantes"><span class="ico">🎚</span></button>
-    <button id="midiBtn" disabled title="Pistes MIDI : télécharger le MIDI du morceau, créer ou recréer les pistes"><span class="ico">♪</span></button>
-    <button id="exportBtn" disabled title="Exporter le mix (pistes + métronome avec count-in / début / fin)"><span class="ico">⤓</span></button>
+    <button id="premixBtn" disabled title="Pre-mix: mixes the tracks that are playing (mute, solo, MIDI instead of audio) again, into a copy with independent tracks"><span class="ico">🎚</span></button>
+    <button id="midiBtn" disabled title="MIDI tracks: download the MIDI of the song, create or rebuild the tracks"><span class="ico">♪</span></button>
+    <button id="exportBtn" disabled title="Export mix (tracks + metronome with count-in / start / stop)"><span class="ico">⤓</span></button>
   </div>
 </div>
 
@@ -792,23 +794,23 @@
     <!-- Chord Diagram carousel (prev / current / next) -->
     <div class="mobile-chord-diagram-panel">
       <div class="mobile-chord-diagram-header">
-        <span>Accords</span>
-        <div class="mobile-chord-instrument-toggle" title="Simple : triades majeur/mineur. Détaillé : septièmes et couleurs (A7, Bm7…). Mêmes changements d'accords dans les deux cas.">
+        <span>Chords</span>
+        <div class="mobile-chord-instrument-toggle" title="Simple: major/minor triads. Detailed: sevenths and colours (A7, Bm7...). Same chord changes either way.">
           <button type="button" class="active" data-chord-detail="simple">Simple</button>
-          <button type="button" data-chord-detail="detailed">Détaillé</button>
+          <button type="button" data-chord-detail="detailed">Detailed</button>
         </div>
         <div class="mobile-chord-instrument-toggle">
           <button type="button" class="active" data-chord-instrument="guitar">Guitar</button>
           <button type="button" data-chord-instrument="piano">Piano</button>
         </div>
-        <button type="button" class="chord-mode-toggle" id="regenerateChordsBtn" title="Redétecter les accords et la tonalité à partir des pistes">
-          <i class="fas fa-sync-alt"></i> <span>Réanalyser</span>
+        <button type="button" class="chord-mode-toggle" id="regenerateChordsBtn" title="Re-detect chords and key from the stems">
+          <i class="fas fa-sync-alt"></i> <span>Reanalyze</span>
         </button>
-        <button type="button" class="chord-mode-toggle" id="chordChartPdfBtn" title="Grille live (PDF) : tout le morceau sur une page pour le pupitre, une case par mesure">
+        <button type="button" class="chord-mode-toggle" id="chordChartPdfBtn" title="Live chart (PDF): the whole song on one page for the music stand, one cell per bar">
           <i class="fas fa-file-pdf"></i> <span>PDF</span>
         </button>
-        <button type="button" class="chord-mode-toggle" id="chordChartFullPdfBtn" title="Grille détaillée (PDF) : les accords de chaque mesure, temps par temps, sous chaque ligne de paroles">
-          <i class="fas fa-file-alt"></i> <span>PDF détaillé</span>
+        <button type="button" class="chord-mode-toggle" id="chordChartFullPdfBtn" title="Detailed chart (PDF): the chords of every bar, beat by beat, under each lyric line">
+          <i class="fas fa-file-alt"></i> <span>Full PDF</span>
         </button>
       </div>
       <div class="mobile-chord-diagram-carousel">
@@ -826,8 +828,8 @@
 <div id="lyrics-view" class="tabview">
   <div class="practice-panel lyrics-panel">
     <div class="lyrics-toolbar">
-      <button class="chord-mode-toggle" id="karaoke-regenerate-btn" title="Regénérer les paroles (LRCLIB + faster-whisper)">
-        <i class="fas fa-sync-alt"></i> <span id="regenerate-btn-label">Regénérer les paroles</span>
+      <button class="chord-mode-toggle" id="karaoke-regenerate-btn" title="Regenerate lyrics (LRCLIB + Whisper)">
+        <i class="fas fa-sync-alt"></i> <span id="regenerate-btn-label">Regenerate Lyrics</span>
       </button>
     </div>
     <div id="karaoke-container-lyrics" class="karaoke-in-content">
@@ -843,7 +845,7 @@
   <div class="chords-grid-popup-dialog">
     <div class="chords-grid-popup-header">
       <h3>Chords Grid View</h3>
-      <button class="chords-grid-popup-close" id="chords-grid-popup-close"><i class="fas fa-times"></i><span>Fermer</span></button>
+      <button class="chords-grid-popup-close" id="chords-grid-popup-close"><i class="fas fa-times"></i><span>Close</span></button>
     </div>
     <!-- The real transport bar (Play / From-Start / Stop / Rec + BPM value + Key
          note) is MOVED into this slot while the popup is open, then restored on
@@ -859,13 +861,13 @@
   <div class="lyrics-popup-dialog">
     <div class="lyrics-popup-header">
       <h3>Lyrics Focus</h3>
-      <button class="lyrics-popup-close" id="lyrics-popup-close"><i class="fas fa-times"></i><span>Fermer</span></button>
+      <button class="lyrics-popup-close" id="lyrics-popup-close"><i class="fas fa-times"></i><span>Close</span></button>
     </div>
     <!-- Real transport bar moved here while open (Play / From-Start / Stop / Rec +
          BPM value + Key note) — plus a lyrics-only text "Taille" (size) slider. -->
     <div class="popup-controls-bar">
       <div class="popup-transport-slot" id="lyricsPopupTransportSlot"></div>
-      <div class="popup-slider-group"><span class="popup-slider-label">Taille</span>
+      <div class="popup-slider-group"><span class="popup-slider-label">Size</span>
         <input type="range" id="lyrics-popup-slider" min="0.8" max="3" step="0.05" value="1.25" class="popup-slider">
         <span id="lyrics-popup-size-value" class="popup-slider-value">1.3x</span></div>
     </div>
@@ -963,7 +965,7 @@
             return;
           }
           var armed = recEngine.getArmedTracks();
-          if (!armed.length) { window.mixer.showToast("Armez une piste d'abord (bouton R sur une piste d'enregistrement)", "warning"); return; }
+          if (!armed.length) { window.mixer.showToast("Arm a track first (R button on a recording track)", "warning"); return; }
           // No mic selected = friend's behaviour: record on the system default mic.
           armed.forEach(function (t) { var el = document.getElementById("rec-track-" + t.id); if (el) el.classList.add("is-recording"); });
           recBtn.__busy = true; recBtn.disabled = true;
@@ -992,9 +994,9 @@
                 requestAnimationFrame(poll);
               })();
             });
-            if (!rolling) { abortStart("Lecture impossible — enregistrement annulé"); return; }
+            if (!rolling) { abortStart("Playback failed — recording cancelled"); return; }
             var ok = await recEngine.startRecording(engine.pos() || 0);
-            if (!ok) { abortStart("Enregistrement impossible — vérifiez l'autorisation micro"); return; }
+            if (!ok) { abortStart("Recording failed — check the microphone permission"); return; }
             recBtn.classList.add("recording");
             lockDevices(true);
             // show compensated latency
