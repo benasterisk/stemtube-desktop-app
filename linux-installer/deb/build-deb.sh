@@ -55,7 +55,7 @@ Architecture: amd64
 Depends: curl, zenity
 Recommends: libgl1
 Maintainer: benasterisk <noreply@github.com>
-Homepage: https://benasterisk.github.io/stemtube-desktop-app/
+Homepage: https://www.stemtube.openmindlab.fr/desktop/
 Description: StemTube Desktop — turn any song into a multitrack studio
  AI-powered stem separation, chord detection, lyrics and a full mixer, running
  locally on your own audio files. On first launch it detects your hardware and
