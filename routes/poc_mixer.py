@@ -104,6 +104,57 @@ def _drums_ref(stems_map):
     return stems_map.get("drums")
 
 
+# ── Songs without a drum kit (guitar and voice, a cappella, a string quartet...) ──
+# The extractor drops a silent drums stem, so nothing here may REQUIRE one: the
+# metronome only needs a file of the song's length, and the beat grid is aligned on
+# what does play.
+_KIT_STEMS = ("drums", "kick", "snare", "toms", "hihat", "cymbals")
+_VOICE_STEMS = ("vocals", "backing_vocals")
+
+
+def _length_ref(stems_map):
+    """The file that gives the metronome its sample rate and length: the drum kit as
+    before when there is one, otherwise any stem (they all have the song's length)."""
+    drums = _drums_ref(stems_map)
+    if drums and os.path.exists(drums):
+        return drums
+    return next((stems_map[n] for n in _real_stem_names(stems_map)
+                 if os.path.exists(stems_map[n])), None)
+
+
+def _sounds(path, floor_db=-40.0, min_share=0.05):
+    """Whether a file holds more than silence (the extractor's own test for a stem)."""
+    try:
+        import numpy as np
+        import librosa
+        y, _ = librosa.load(path, sr=11025, mono=True)
+        if not len(y):
+            return False
+        frames = librosa.feature.rms(y=y, frame_length=1024, hop_length=512)[0]
+        return float(np.mean(frames > 10 ** (floor_db / 20.0))) >= min_share
+    except Exception as e:
+        logger.warning(f"[poc-mixer] could not measure {os.path.basename(path)}: {e}")
+        return True
+
+
+def _rhythm_refs(stems_map):
+    """(paths, has_kit): what the beat grid is aligned on.
+
+    The drum kit when the song has one. Otherwise the accompaniment, every stem but the
+    voices (the guitar of a guitar-and-voice song, with its bass notes), and the voices
+    themselves only when nothing else plays. A drums_full.mp3 written by the fine model
+    for a song without percussion is silence: aligning on it would move the beats at random.
+    """
+    drums = _drums_ref(stems_map)
+    if drums and os.path.exists(drums):
+        kit_kept = any(n in stems_map for n in _KIT_STEMS)
+        if kit_kept or _sounds(drums):
+            return [drums], True
+    names = [n for n in _real_stem_names(stems_map) if os.path.exists(stems_map[n])]
+    band = [stems_map[n] for n in names if n not in _VOICE_STEMS and n not in _KIT_STEMS]
+    return (band or [stems_map[n] for n in names]), False
+
+
 def _set_prep(eid, stage, pct, done=False, error=None):
     with _PREP_LOCK:
         _PREP[eid] = {"stage": stage, "pct": pct, "done": done, "error": error}
@@ -287,8 +338,10 @@ def _ensure_instrument_metros(meta, drums, cache, instrument):
     instrument = click_kit.normalize(instrument)
     if instrument == "click":
         return {}
-    if not (drums and os.path.exists(drums)) or not (meta and meta.get("beats")):
-        raise ValueError("cannot render metronome instrument: no drums/beats")
+    if not (drums and os.path.exists(drums)):
+        raise ValueError("no stem files exist on disk")
+    if not (meta and meta.get("beats")):
+        raise ValueError("No beat grid for this song: open it in the mixer first")
     out_dir = _instrument_metro_dir(cache, instrument)
     os.makedirs(out_dir, exist_ok=True)
     want = {"0.5": "metronome_0.5.wav", "1": "metronome.wav", "2": "metronome_2.wav"}
@@ -358,19 +411,41 @@ def _build_meta(extraction_id, row, stems_map, stems_dir, cache):
     step("Reading beats…", 10)
     beats, positions = _db_beats(row)
 
-    drums = _drums_ref(stems_map)
+    # `drums` gives the metronome its length; the grid is aligned on `rhythm`: the kit
+    # when the song has one, the accompaniment otherwise.
+    drums = _length_ref(stems_map)
+    rhythm, has_kit = _rhythm_refs(stems_map)
     metro_map = _existing_metronomes(stems_dir)
+
+    def detect_beats():
+        from core.poc import beats as M_beats
+        source = rhythm[0] if has_kit else None
+        if not source:
+            # No kit: the whole recording says more about the pulse than one stem.
+            try:
+                from core.downloads_db import resolve_file_path
+                mix = resolve_file_path(row.get('file_path') or '')
+                source = mix if mix and os.path.exists(mix) else None
+            except Exception:
+                source = None
+        return M_beats.detect(source or rhythm[0])
+
+    def align(grid):
+        from core.poc import groove as M_groove
+        if has_kit:
+            return M_groove.snap(grid, rhythm[0])[0]
+        return M_groove.follow(grid, rhythm)[0]
 
     if not metro_map:
         # Fallback: regenerate groove-snapped metronomes into the cache dir.
-        from core.poc import beats as M_beats, groove as M_groove, metronome as M_metro
-        if not (drums and os.path.exists(drums)):
-            raise ValueError("cannot regenerate metronome: no drums stem")
+        from core.poc import metronome as M_metro
+        if not (drums and rhythm):
+            raise ValueError("no stem files exist on disk")
         if not beats:
             step("Detecting beats (madmom)…", 25)
-            beats, positions = M_beats.detect(drums)
+            beats, positions = detect_beats()
         step("Snapping to groove…", 55)
-        beats, _snap_stats = M_groove.snap(beats, drums)
+        beats = align(beats)
         step("Rendering metronome…", 70)
         # render_all writes into <cache>/stems/, returns {"0.5":"stems/..","1":"stems/metronome.wav",..}
         # soundfile.write can't create dirs → ensure the target exists first.
@@ -381,11 +456,10 @@ def _build_meta(extraction_id, row, stems_map, stems_dir, cache):
             metro_map[res] = os.path.join(cache, relpath)
     elif not beats:
         # Have metronomes but no DB beats (rare) → detect for chord-grid use only.
-        from core.poc import beats as M_beats, groove as M_groove
-        if drums and os.path.exists(drums):
+        if rhythm:
             step("Detecting beats (madmom)…", 30)
-            beats, positions = M_beats.detect(drums)
-            beats, _ = M_groove.snap(beats, drums)
+            beats, positions = detect_beats()
+            beats = align(beats)
         else:
             beats, positions = [], []
 
@@ -611,7 +685,7 @@ def _resolve_stem_file(extraction_id, stem, user_id):
         instrument = _meta_instrument(meta)
         if instrument != "click":
             try:
-                paths = _ensure_instrument_metros(meta, _drums_ref(stems_map), cache, instrument)
+                paths = _ensure_instrument_metros(meta, _length_ref(stems_map), cache, instrument)
                 p = paths.get(res)
                 if p and os.path.exists(p):
                     return p
@@ -702,9 +776,9 @@ def detect_intro(extraction_id):
         except (TypeError, ValueError):
             stop_time = None
 
-    drums = _drums_ref(stems_map)
+    drums = _length_ref(stems_map)
     if not (drums and os.path.exists(drums)):
-        return jsonify({"error": "no drums stem for precount"}), 400
+        return jsonify({"error": "no stem files exist on disk"}), 400
 
     try:
         out_stems = os.path.join(cache, "stems")
@@ -768,7 +842,7 @@ def set_metro_instrument(extraction_id):
 
     body = request.get_json(silent=True) or {}
     instrument = click_kit.normalize(body.get("instrument"))
-    drums = _drums_ref(stems_map)
+    drums = _length_ref(stems_map)
 
     try:
         # 1) render the base resolution WAVs for the new instrument (no-op for click)
@@ -916,11 +990,12 @@ def export(extraction_id):
     lead_silence = 0.0
     first_offset = 0.0
     lead_pad = 0.0
-    can_bake = include_metro and _drums_ref(stems_map) \
-        and os.path.exists(stems_map["drums"]) and meta.get("beats")
+    # Any stem gives the click its length (a song without a kit has no "drums" stem).
+    length_ref = _length_ref(stems_map)
+    can_bake = include_metro and length_ref and meta.get("beats")
     try:
         if include_metro and can_bake:
-            drums = stems_map["drums"]
+            drums = length_ref
             bake_dir = os.path.join(out_dir, "metro")
             os.makedirs(bake_dir, exist_ok=True)
             heard = precount_beats if precount_beats > 0 else 0
@@ -956,7 +1031,7 @@ def export(extraction_id):
                         extraction_id, "metronome" if res == "1" else f"metronome_{res}",
                         current_user.id)
         elif include_metro:
-            # no drums / no beats → cannot bake. Use the on-disk full-song metronome
+            # no stem / no beats → cannot bake. Use the on-disk full-song metronome
             # as-is (no count-in / cutoff possible without a bake).
             metro_wav = _resolve_stem_file(
                 extraction_id, "metronome" if res == "1" else f"metronome_{res}",

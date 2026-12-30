@@ -158,6 +158,16 @@
     margin-top: var(--spacing-xs);
 }
 
+/* Why the last extraction of this song failed (kept until it is extracted again) */
+.download-item .extraction-error {
+    display: block;
+    margin: var(--spacing-sm) 0 0;
+    padding: var(--spacing-xs) var(--spacing-sm);
+    font-size: 0.85rem;
+    color: var(--error-color);
+    border-left: 3px solid var(--error-color);
+}
+
 .item-actions {
     display: flex;
     justify-content: flex-end;

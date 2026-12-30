@@ -1,6 +1,172 @@
 {
   "notes": [
     {
+      "id": 5,
+      "date": "2026-12-30",
+      "fr": {
+        "title": "Morceaux sans batterie, mesure affichée, échecs expliqués",
+        "items": [
+          "Un morceau sans batterie (guitare et voix, par exemple) s'ouvre maintenant dans le mixeur, avec son métronome, le tempo et le décompte. Le rythme est calé sur l'accompagnement.",
+          "Le mixeur affiche la mesure du morceau (3/4 ou 4/4), et la grille d'accords dessine des mesures de trois temps pour une valse.",
+          "Quand une extraction échoue, la raison est écrite sur le morceau au lieu de disparaître sans un mot."
+        ]
+      },
+      "en": {
+        "title": "Songs without drums, time signature, failures explained",
+        "items": [
+          "A song without drums (guitar and voice, for instance) now opens in the mixer, with its metronome, tempo and count-in. The rhythm follows the accompaniment.",
+          "The mixer shows the time signature of the song (3/4 or 4/4), and the chord grid draws bars of three beats for a waltz.",
+          "When an extraction fails, the reason is written on the song instead of vanishing without a word."
+        ]
+      },
+      "texts": {
+        "es": {
+          "title": "Canciones sin batería, compás visible, errores explicados",
+          "items": [
+            "Una canción sin batería (guitarra y voz, por ejemplo) ya se abre en el mezclador, con su metrónomo, el tempo y la cuenta previa. El ritmo se ajusta al acompañamiento.",
+            "El mezclador muestra el compás de la canción (3/4 o 4/4), y la cuadrícula de acordes dibuja compases de tres tiempos para un vals.",
+            "Cuando una extracción falla, el motivo queda escrito en la canción en lugar de desaparecer sin decir nada."
+          ]
+        },
+        "de": {
+          "title": "Songs ohne Schlagzeug, Taktart, erklärte Fehler",
+          "items": [
+            "Ein Song ohne Schlagzeug (zum Beispiel Gitarre und Gesang) lässt sich jetzt im Mixer öffnen, mit Metronom, Tempo und Vorzähler. Der Rhythmus richtet sich nach der Begleitung.",
+            "Der Mixer zeigt die Taktart des Songs an (3/4 oder 4/4), und das Akkordraster zeichnet bei einem Walzer Takte mit drei Schlägen.",
+            "Wenn eine Extraktion fehlschlägt, steht der Grund beim Song, statt kommentarlos zu verschwinden."
+          ]
+        },
+        "pt": {
+          "title": "Músicas sem bateria, compasso exibido, falhas explicadas",
+          "items": [
+            "Uma música sem bateria (violão e voz, por exemplo) agora abre no mixer, com metrônomo, andamento e pré-contagem. O ritmo segue o acompanhamento.",
+            "O mixer mostra a fórmula de compasso da música (3/4 ou 4/4), e a grade de acordes desenha compassos de três tempos para uma valsa.",
+            "Quando uma extração falha, o motivo fica escrito na música em vez de sumir sem aviso."
+          ]
+        },
+        "it": {
+          "title": "Brani senza batteria, indicazione di tempo, errori spiegati",
+          "items": [
+            "Un brano senza batteria (chitarra e voce, per esempio) ora si apre nel mixer, con metronomo, tempo e conteggio iniziale. Il ritmo segue l'accompagnamento.",
+            "Il mixer mostra l'indicazione di tempo del brano (3/4 o 4/4) e la griglia degli accordi disegna battute di tre tempi per un valzer.",
+            "Quando un'estrazione non riesce, il motivo resta scritto sul brano invece di sparire senza una parola."
+          ]
+        },
+        "nl": {
+          "title": "Nummers zonder drums, maatsoort, fouten uitgelegd",
+          "items": [
+            "Een nummer zonder drums (bijvoorbeeld gitaar en zang) opent nu in de mixer, met metronoom, tempo en inteller. Het ritme volgt de begeleiding.",
+            "De mixer toont de maatsoort van het nummer (3/4 of 4/4), en het akkoordenraster tekent maten van drie tellen voor een wals.",
+            "Als een extractie mislukt, staat de reden bij het nummer in plaats van zonder een woord te verdwijnen."
+          ]
+        },
+        "sv": {
+          "title": "Låtar utan trummor, taktart, fel som förklaras",
+          "items": [
+            "En låt utan trummor (till exempel gitarr och sång) öppnas nu i mixern, med metronom, tempo och inräkning. Rytmen följer ackompanjemanget.",
+            "Mixern visar låtens taktart (3/4 eller 4/4), och ackordrutnätet ritar takter med tre slag för en vals.",
+            "När en extrahering misslyckas står orsaken vid låten i stället för att försvinna utan ett ord."
+          ]
+        },
+        "pl": {
+          "title": "Utwory bez perkusji, metrum, wyjaśnione błędy",
+          "items": [
+            "Utwór bez perkusji (na przykład gitara i głos) otwiera się teraz w mikserze, z metronomem, tempem i odliczaniem. Rytm podąża za akompaniamentem.",
+            "Mikser pokazuje metrum utworu (3/4 lub 4/4), a siatka akordów rysuje dla walca takty na trzy.",
+            "Gdy ekstrakcja się nie powiedzie, powód jest zapisany przy utworze, zamiast znikać bez słowa."
+          ]
+        },
+        "ru": {
+          "title": "Песни без ударных, размер такта, понятные ошибки",
+          "items": [
+            "Песня без ударных (например, гитара и голос) теперь открывается в микшере — с метрономом, темпом и вступительным отсчётом. Ритм выравнивается по аккомпанементу.",
+            "Микшер показывает размер такта песни (3/4 или 4/4), а сетка аккордов рисует для вальса такты по три доли.",
+            "Если извлечение не удалось, причина пишется на карточке песни, а не исчезает без объяснений."
+          ]
+        },
+        "uk": {
+          "title": "Пісні без ударних, розмір такту, зрозумілі помилки",
+          "items": [
+            "Пісня без ударних (наприклад, гітара й голос) тепер відкривається в мікшері — з метрономом, темпом і відліком. Ритм вирівнюється за акомпанементом.",
+            "Мікшер показує розмір такту пісні (3/4 або 4/4), а сітка акордів малює для вальсу такти на три долі.",
+            "Якщо виділення не вдалося, причину написано на картці пісні — вона більше не зникає без пояснень."
+          ]
+        },
+        "tr": {
+          "title": "Davulsuz şarkılar, ölçü gösterimi, açıklanan hatalar",
+          "items": [
+            "Davulsuz bir şarkı (örneğin gitar ve vokal) artık mikserde açılıyor; metronomu, temposu ve geri sayımıyla. Ritim eşliğe göre hizalanıyor.",
+            "Mikser şarkının ölçüsünü gösteriyor (3/4 veya 4/4) ve akor ızgarası bir vals için üç vuruşluk ölçüler çiziyor.",
+            "Bir ayrıştırma başarısız olduğunda nedeni, sessizce kaybolmak yerine şarkının üzerine yazılıyor."
+          ]
+        },
+        "ar": {
+          "title": "أغانٍ بلا طبول، عرض الميزان، وأخطاء مفسَّرة",
+          "items": [
+            "الأغنية التي لا تحتوي على طبول (غيتار وصوت مثلًا) تُفتح الآن في الميكسر مع المترونوم والتمبو والعدّ التمهيدي. يتبع الإيقاع المرافقة الموسيقية.",
+            "يعرض الميكسر ميزان الأغنية (3/4 أو 4/4)، وترسم شبكة الأكوردات موازير من ثلاث نبضات للفالس.",
+            "عند فشل الاستخراج، يُكتب السبب على الأغنية بدلًا من أن يختفي دون أي إشارة."
+          ]
+        },
+        "hi": {
+          "title": "बिना ड्रम वाले गाने, ताल चिह्न, विफलता का कारण",
+          "items": [
+            "बिना ड्रम वाला गाना (जैसे गिटार और आवाज़) अब मिक्सर में खुलता है, अपने मेट्रोनोम, टेम्पो और काउंट-इन के साथ। लय संगत के अनुसार चलती है।",
+            "मिक्सर गाने का ताल चिह्न (3/4 या 4/4) दिखाता है, और कॉर्ड ग्रिड वाल्ट्ज़ के लिए तीन बीट के माप बनाता है।",
+            "जब कोई एक्सट्रैक्शन विफल होता है, तो कारण गाने पर लिखा रहता है, बिना कुछ कहे गायब नहीं होता।"
+          ]
+        },
+        "zh": {
+          "title": "无鼓歌曲、拍号显示、失败原因说明",
+          "items": [
+            "没有鼓的歌曲（例如吉他加人声）现在可以在混音器中打开，并带有节拍器、速度和预备拍。节奏会跟随伴奏对齐。",
+            "混音器会显示歌曲的拍号（3/4 或 4/4），和弦网格会为华尔兹绘制三拍的小节。",
+            "提取失败时，原因会写在歌曲上，而不是悄无声息地消失。"
+          ]
+        },
+        "ja": {
+          "title": "ドラムのない曲、拍子の表示、失敗理由の表示",
+          "items": [
+            "ドラムのない曲（ギターと歌など）がミキサーで開けるようになりました。メトロノーム、テンポ、カウントインも使えます。リズムは伴奏に合わせます。",
+            "ミキサーに曲の拍子（3/4 または 4/4）が表示され、ワルツではコードグリッドが3拍の小節で描かれます。",
+            "抽出に失敗した場合、何も言わずに消えるのではなく、理由が曲に表示されます。"
+          ]
+        },
+        "ko": {
+          "title": "드럼 없는 곡, 박자표 표시, 실패 이유 안내",
+          "items": [
+            "드럼이 없는 곡(예: 기타와 보컬)도 이제 믹서에서 열리며, 메트로놈과 템포, 카운트인을 사용할 수 있습니다. 리듬은 반주에 맞춰집니다.",
+            "믹서에 곡의 박자표(3/4 또는 4/4)가 표시되고, 왈츠의 경우 코드 그리드가 3박자 마디로 그려집니다.",
+            "추출에 실패하면 아무 말 없이 사라지는 대신 이유가 곡에 표시됩니다."
+          ]
+        },
+        "th": {
+          "title": "เพลงที่ไม่มีกลอง เครื่องหมายกำหนดจังหวะ และสาเหตุเมื่อล้มเหลว",
+          "items": [
+            "เพลงที่ไม่มีกลอง (เช่น กีตาร์กับเสียงร้อง) เปิดในมิกเซอร์ได้แล้ว พร้อมเมโทรนอม เทมโป และการนับก่อนเริ่ม จังหวะจะอิงตามดนตรีประกอบ",
+            "มิกเซอร์แสดงเครื่องหมายกำหนดจังหวะของเพลง (3/4 หรือ 4/4) และตารางคอร์ดจะวาดห้องละสามจังหวะสำหรับเพลงวอลทซ์",
+            "เมื่อการแยกสเต็มล้มเหลว สาเหตุจะถูกเขียนไว้ที่เพลง แทนที่จะหายไปเงียบ ๆ"
+          ]
+        },
+        "vi": {
+          "title": "Bài hát không có trống, số chỉ nhịp, giải thích lỗi",
+          "items": [
+            "Bài hát không có trống (ví dụ guitar và giọng hát) giờ đã mở được trong Mixer, kèm metronome, tempo và đếm nhịp vào. Nhịp được căn theo phần đệm.",
+            "Mixer hiển thị số chỉ nhịp của bài (3/4 hoặc 4/4), và lưới hợp âm vẽ các ô nhịp ba phách cho điệu valse.",
+            "Khi tách stem thất bại, lý do được ghi ngay trên bài hát thay vì biến mất không một lời."
+          ]
+        },
+        "id": {
+          "title": "Lagu tanpa drum, tanda birama, kegagalan dijelaskan",
+          "items": [
+            "Lagu tanpa drum (misalnya gitar dan vokal) kini bisa dibuka di mixer, lengkap dengan metronom, tempo, dan hitungan awal. Ritme mengikuti iringan.",
+            "Mixer menampilkan tanda birama lagu (3/4 atau 4/4), dan grid kord menggambar birama tiga ketukan untuk waltz.",
+            "Saat ekstraksi gagal, alasannya ditulis pada lagu, tidak hilang begitu saja."
+          ]
+        }
+      }
+    },
+    {
       "id": 4,
       "date": "2026-12-21",
       "fr": {

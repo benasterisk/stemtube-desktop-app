@@ -950,6 +950,14 @@ function createDownloadElement(item) {
         </div>
     `;
     
+    // The last extraction of this song failed: written on the song, with the reason
+    if (item.extraction_error) {
+        const note = document.createElement('div');
+        note.className = 'error-message extraction-error';
+        note.textContent = 'Extraction failed: ' + extractionErrorText(item.extraction_error);
+        downloadElement.insertBefore(note, downloadElement.querySelector('.item-actions'));
+    }
+
     // Add event listeners (extraction status is now fetched in batch by loadDownloads)
     setTimeout(async () => {
         // Setup download dropdown
@@ -1561,6 +1569,12 @@ function updateDownloadError(data) {
 // Uses asymptotic curve: fast at start, slows near 99% so it never truly stops.
 const _extractionTimers = {};  // keyed by video_id or extraction_id
 
+// The status is a text of its own inside "12% - status": translated here, because the
+// page translator only knows whole texts.
+function sayText(text) {
+    return window.StemTubeI18n ? window.StemTubeI18n.translate(text) : text;
+}
+
 function _startExtractionTimer(element, videoId) {
     if (_extractionTimers[videoId]) return; // already running
 
@@ -1582,7 +1596,7 @@ function _startExtractionTimer(element, videoId) {
         if (pct) {
             const existing = pct.textContent;
             const msgPart = existing.includes(' - ') ? existing.split(' - ').slice(1).join(' - ') : 'Extracting...';
-            pct.textContent = `${Math.round(state.progress)}% - ${msgPart}`;
+            pct.textContent = `${Math.round(state.progress)}% - ${sayText(msgPart)}`;
         }
     }, intervalMs);
 
@@ -1714,7 +1728,7 @@ function updateExtractionProgress(data) {
     if (progressPercentage && data.progress > 0) {
         const statusMsg = data.message || data.status_message || data.status || 'Extracting...';
         const currentTimerProgress = _extractionTimers[videoId]?.progress || 0;
-        progressPercentage.textContent = `${Math.round(currentTimerProgress)}% - ${statusMsg}`;
+        progressPercentage.textContent = `${Math.round(currentTimerProgress)}% - ${sayText(statusMsg)}`;
     }
 
     if (statusElement && statusElement.textContent !== 'Extracting') {
@@ -1852,7 +1866,24 @@ function updateDownloadsTabExtractButton(videoId, extractionId) {
     });
 }
 
+// The reason of a failure is its last line; what comes before is the trace.
+function extractionErrorText(reason) {
+    const lines = String(reason || '').split('\n').map(line => line.trim()).filter(Boolean);
+    const last = lines.length ? lines[lines.length - 1] : 'Unknown error';
+    return last.length > 400 ? last.slice(0, 397) + '…' : last;
+}
+
 function updateExtractionError(data) {
+    const reason = data.error_message || '';
+    _stopExtractionTimer(data.video_id);
+    _stopExtractionTimer(data.extraction_id);
+    if (!/cancelled by user/i.test(reason)) {
+        showToast('Extraction failed: ' + extractionErrorText(reason), 'error', 9000);
+    }
+    // The library lists songs, not extractions: reload it. The server repeats the
+    // failure on the song (extraction_error) and the Extract button comes back.
+    loadDownloads();
+
     const extractionElement = document.getElementById(`extraction-${data.extraction_id}`);
     if (!extractionElement) return;
     

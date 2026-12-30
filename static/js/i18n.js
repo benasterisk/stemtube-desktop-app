@@ -33,7 +33,7 @@
     'use strict';
     if (window.StemTubeI18n) return;
 
-    var DICT_VERSION = '5de92e3766';
+    var DICT_VERSION = 'cc5e0a4b20';
 
     var LANGUAGES = [
         ['en', 'English'], ['fr', 'Français'], ['es', 'Español'], ['de', 'Deutsch'],

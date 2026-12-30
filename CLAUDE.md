@@ -83,6 +83,21 @@ Same rules as the server edition (`static/js/poc/audio.js`, `static/js/mixer/cho
   `_gridToRealTime`); never subtract `beat_offset` seconds from the clock. `pad` puts the
   first downbeat on a bar line, and `_barPhaseFromChords` moves the bar lines when the
   chords clearly change on another beat.
+- **Songs without a drum kit** (guitar and voice): the extractor drops a silent drums
+  stem, so nothing in `routes/poc_mixer.py` may REQUIRE one (it used to refuse the whole
+  preparation: "no drums stem"). `_length_ref` (the kit, else any stem) gives the
+  metronome, the count-in, the metronome sounds and the export their length;
+  `_rhythm_refs` says what the grid is aligned on: the kit with `groove.snap`, otherwise
+  the accompaniment (every stem but the voices) with `groove.follow`, which moves the
+  grid as a whole. Snapping each beat to a guitar attack makes the click stumble.
+- **Bars and time signature**: the chord grid draws bars of `max(beat_positions)` beats
+  (`_barLength`, 3 for a waltz) and the mixer header shows it as `N/4` (`poc/main.js`).
+  The detection only tells three beats from four: the lower figure is always 4.
+- **A failed extraction stays visible**: the `extraction_error` event carries `video_id`
+  (the library lists songs, not extractions), the page shows a message and reloads the
+  list, and `GET /api/downloads` repeats the last failure of the song as
+  `extraction_error` (`last_extraction_error` in `extensions.py`, in memory) until the
+  song is extracted again.
 
 ## In-app updater: what an update brings
 
@@ -143,6 +158,12 @@ Japanese, Korean, Thai, Vietnamese, Indonesian.
 - A new text: write it in English, add its key to the 19 dictionaries (same key,
   one translation each), run `check` then `stamp`. A text without an entry simply
   stays in English.
+- A pattern key needs fixed text that pins it: `{0} items` would also rewrite any
+  untranslated text ending in " items". Give the sentence a part of its own
+  (`Total: {0} items`) and write one whole sentence per case in the code instead
+  of gluing fragments. A value captured by a pattern is only translated when it
+  holds a space: a one-word state ("done") shown inside a sentence needs
+  `StemTubeI18n.translate()` in the code (as the server edition does in its mobile stem loader).
 - Not translated: the PDF charts (French), the names given to generated copies
   ("Retimed", "Pre-mix"...), the launcher window and the installers.
 

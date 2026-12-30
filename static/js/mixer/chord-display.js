@@ -698,7 +698,7 @@ class ChordDisplay {
             this.setupChordInstrumentToggle();
 
             const bpm = this.chordBPM || this.currentBPM || this.originalBPM || 120;
-            const beatsPerBar = Math.max(2, Math.min(12, this.beatsPerBar || 4));
+            const beatsPerBar = Math.max(2, Math.min(12, this._barLength()));
             const beatDuration = 60 / bpm;
             const measureSeconds = beatDuration * beatsPerBar;
 
@@ -1154,6 +1154,21 @@ class ChordDisplay {
                 if (active >= 0) words[active].classList.add('active');
                 lane._active = active;
             });
+        }
+
+        // Beats in a bar, as the downbeat detection counted them (3 for a waltz); 4
+        // when the song has no downbeats. A JSON string in R2, like beat_times.
+        _barLength() {
+            let pos = (window.EXTRACTION_INFO && window.EXTRACTION_INFO.beat_positions) || null;
+            if (typeof pos === 'string') {
+                try { pos = JSON.parse(pos); } catch (e) { pos = null; }
+            }
+            if (Array.isArray(pos) && pos.length >= 8) {
+                let max = 0;
+                for (const p of pos) if (p > max) max = p;
+                if (max >= 2 && max <= 12) return max;
+            }
+            return this.beatsPerBar || 4;
         }
 
         // Parse the song's real beat list (absolute song seconds) and work out how
@@ -2554,7 +2569,7 @@ class ChordDisplay {
         this.gridBeatElements = []; // Reset grid beat elements
 
         const bpm = this.chordBPM || this.currentBPM || this.originalBPM || 120;
-        const beatsPerBar = Math.max(2, Math.min(12, this.beatsPerBar || 4));
+        const beatsPerBar = Math.max(2, Math.min(12, this._barLength()));
         const beatDuration = 60 / bpm;
         const measureSeconds = beatDuration * beatsPerBar;
         // Same beat list and bar alignment as the timeline (displayChords)

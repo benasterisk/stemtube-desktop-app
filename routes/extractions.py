@@ -8,7 +8,7 @@ from flask_login import current_user
 
 from extensions import (
     api_login_required, user_session_manager,
-    get_model_display_name,
+    get_model_display_name, forget_extraction_error,
 )
 from core.logging_config import get_logger, log_with_context
 from core.stems_extractor import ExtractionItem, ExtractionStatus
@@ -344,6 +344,7 @@ def add_extraction():
         )
         ex_id = se.add_extraction(item)
         print(f"New extraction started with ID: {ex_id}")
+        forget_extraction_error(current_user.id, video_id)
 
         # Set user extraction in progress (global extraction was already reserved)
         if video_id:

@@ -11,7 +11,7 @@ import json
 from flask import Blueprint, request, jsonify
 from flask_login import current_user
 
-from extensions import api_login_required, user_session_manager
+from extensions import api_login_required, user_session_manager, last_extraction_error
 from core.downloads_db import (
     list_for as db_list_downloads,
     list_extractions_for as db_list_extractions,
@@ -74,6 +74,10 @@ def get_all_downloads():
                 'extraction_model': db_item.get('extraction_model'),
             })
 
+        for entry in results:
+            # A failed extraction the page may not have heard about (reload, background)
+            if entry.get('status') not in ('extracting', 'queued'):
+                entry['extraction_error'] = last_extraction_error(current_user.id, entry.get('video_id'))
         return jsonify(results)
     except Exception as e:
         logger.error(f"List downloads error: {e}")

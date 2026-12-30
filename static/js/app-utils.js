@@ -715,7 +715,7 @@ function getFileNameFromPath(path) {
     return path.split('\\').pop().split('/').pop();
 }
 
-function showToast(message, type = 'info') {
+function showToast(message, type = 'info', duration = 3000) {
     const toastContainer = document.getElementById('toastContainer');
     const toast = document.createElement('div');
     toast.className = `toast ${type}`;
@@ -726,6 +726,6 @@ function showToast(message, type = 'info') {
     // Remove toast after 3 seconds
     setTimeout(() => {
         toast.remove();
-    }, 3000);
+    }, duration);
 }
 
