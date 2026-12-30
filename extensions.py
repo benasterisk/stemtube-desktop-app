@@ -7,6 +7,7 @@ without circular dependencies.
 """
 
 import os
+import time
 import uuid
 from functools import wraps
 
@@ -38,6 +39,30 @@ login_manager.login_message = 'Please log in to access this page.'
 login_manager.login_message_category = 'error'
 
 # ── Utility functions ────────────────────────────────────────────────
+
+# The last failed extraction of each (user, song). The failure event is lost when the
+# page reloads or the app was in the background, so the library listing repeats it
+# (`extraction_error` of /api/downloads) until the song is extracted again. In memory:
+# a restart forgets it.
+_last_extraction_errors = {}
+
+
+def remember_extraction_error(user_id, video_id, message):
+    if user_id and video_id and message:
+        _last_extraction_errors[(user_id, video_id)] = {'message': message, 'at': time.time()}
+
+
+def forget_extraction_error(user_id, video_id):
+    _last_extraction_errors.pop((user_id, video_id), None)
+
+
+def last_extraction_error(user_id, video_id, max_age=24 * 3600):
+    """The failure to show on a song of this user, or None."""
+    entry = _last_extraction_errors.get((user_id, video_id))
+    if not entry or time.time() - entry['at'] > max_age:
+        return None
+    return entry['message']
+
 
 def get_model_display_name(model_key):
     """Convert model key to display name."""
@@ -189,7 +214,11 @@ class UserSessionManager:
 
     def _emit_extraction_error_with_room(self, item_id, error, room_key=None, video_id=None, user_id=None):
         logger.error(f"Extraction error: item_id={item_id}, error={error}, video_id={video_id}, user_id={user_id}")
-        socketio.emit('extraction_error', {'extraction_id': item_id, 'error_message': error}, room=room_key or self._key())
+        socketio.emit('extraction_error',
+                      {'extraction_id': item_id, 'error_message': error, 'video_id': video_id},
+                      room=room_key or self._key())
+        if 'cancelled by user' not in str(error).lower():
+            remember_extraction_error(user_id, video_id, str(error))
 
         if video_id:
             with log_with_context(logger, video_id=video_id, user_id=user_id):
@@ -206,6 +235,7 @@ class UserSessionManager:
             processing_logger.info(f"Extraction finished: {title}")
 
         logger.debug(f"Extraction complete for {item_id}: video_id='{video_id}', user_id={user_id}")
+        forget_extraction_error(user_id, video_id)
 
         if user_id and video_id and item:
             with log_with_context(logger, user_id=user_id, video_id=video_id):

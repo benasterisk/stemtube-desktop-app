@@ -218,7 +218,12 @@ Loader.init(engine, view, (meta, label)=>{
   { const sm=$("#stopMetroBtn"); if(sm) sm.disabled=false; }
   { const eb=$("#exportBtn"); if(eb) eb.disabled=false; }
   setPlayBtn(false);   // a freshly loaded/restored song starts paused
-  const nl=$("#nowLoaded"); if(nl) nl.textContent=`${(meta.duration||0).toFixed(1)}s · ${(meta.beats||[]).length} beats · ${meta.key||""}`;
+  // Time signature: the bar length the downbeat detection counted, over 4 (it only tells
+  // three beats from four). Left out when the song has no downbeats.
+  const meter=(()=>{ const pos=meta.positions||[]; if(pos.length<8) return ""; let max=0; for(const p of pos) if(p>max) max=p; return (max>=2&&max<=12)?`${max}/4`:""; })();
+  const nl=$("#nowLoaded"); if(nl) nl.textContent=meter
+    ? `${(meta.duration||0).toFixed(1)}s · ${(meta.beats||[]).length} beats · ${meter} · ${meta.key||""}`
+    : `${(meta.duration||0).toFixed(1)}s · ${(meta.beats||[]).length} beats · ${meta.key||""}`;
   UI.status(`Loaded ${label||meta.job} — ${(meta.beats||[]).length} beats, ${meta.key||"key ?"}. ctx ${engine.sampleRate?engine.sampleRate():"?"}Hz.`);
   UI.updateTime();
   // Practice tabs (Chords/Lyrics/Structure) read from window.EXTRACTION_INFO; load
