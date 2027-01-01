@@ -80,7 +80,11 @@ if lsof -nP -iTCP:$PORT -sTCP:LISTEN >/dev/null 2>&1; then
     exit 1
 fi
 # _STEMTUBE_UPDATE_DONE: this is a test of the engine, not of the updater.
-STEMTUBE_DATA_DIR="$WORK/data" _STEMTUBE_UPDATE_DONE=1 \
+# PIP_NO_INDEX: the server must not change the engine it is testing. The
+# Friend edition upgrades yt-dlp in the background at every start; during an
+# engine build that pip run outlived the server and rewrote yt_dlp while the
+# build was cleaning and packing the tree.
+STEMTUBE_DATA_DIR="$WORK/data" _STEMTUBE_UPDATE_DONE=1 PIP_NO_INDEX=1 \
     "$ENGINE/run.sh" >"$WORK/server.log" 2>&1 &
 SERVER_PID=$!
 CODE=000
@@ -100,6 +104,16 @@ echo "http://127.0.0.1:$PORT/ -> HTTP $CODE"
 kill "$SERVER_PID" 2>/dev/null || true
 wait "$SERVER_PID" 2>/dev/null || true
 SERVER_PID=""
+# Nothing the server started may outlive it: the caller packs this tree.
+for _ in $(seq 1 30); do
+    pgrep -f "$ENGINE/python/" >/dev/null 2>&1 || break
+    /bin/sleep 1
+done
+if pgrep -f "$ENGINE/python/" >/dev/null 2>&1; then
+    echo "a process of the engine is still running after the server stopped:" >&2
+    pgrep -lf "$ENGINE/python/" >&2
+    exit 1
+fi
 
 if [ "$FULL" = "--full" ]; then
     echo "-- Demucs separation (htdemucs, 6 s test tone)"
