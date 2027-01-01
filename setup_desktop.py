@@ -113,6 +113,12 @@ MAC_INTEL_TORCH_PIN = ["torch==2.2.2", "torchaudio==2.2.2"]
 MAC_ARM_TORCH_PIN = ["torch==2.7.0", "torchaudio==2.7.0"]
 # torch 2.2.2 is built against NumPy 1.x: NumPy 2 breaks torch <-> numpy.
 MAC_INTEL_NUMPY_PIN = "numpy==1.26.4"
+# Apple Silicon: torch 2.7.0 accepts NumPy 2, but madmom is compiled here
+# against NumPy 1.26 (see install_dependencies), the stack Windows, Linux and
+# Intel Macs run on. Unpinned, pip first installs scipy / librosa releases
+# that require NumPy 2, and the madmom install then upgrades numpy under the
+# extension it has just compiled: "numpy.dtype size changed" at import.
+MAC_ARM_NUMPY_PIN = "numpy==1.26.4"
 # Projects are dropping macOS x86_64 wheels one by one (llvmlite after 0.45,
 # so numba after 0.62). When the newest release only has an sdist, pip tries
 # to compile it (llvmlite needs a full LLVM) and the whole batch fails. Restricting pip to wheels makes the resolver walk back to the
@@ -335,30 +341,39 @@ def pip_install(packages, extra_args=None, optional=False, wheels_only=True):
     return True
 
 
-def pin_intel_mac_stack():
-    """Intel Mac: make every pip call in this setup honour the torch 2.2.2 stack.
+def pin_mac_stack():
+    """macOS: make every pip call in this setup honour the pinned torch / numpy stack.
 
-    torch 2.2.2 is built against NumPy 1.x and cannot talk to NumPy 2
+    Intel: torch 2.2.2 is built against NumPy 1.x and cannot talk to NumPy 2
     ("Numpy is not available"), while current scipy / librosa releases
     *require* NumPy 2. Installing them unconstrained and downgrading numpy
     afterwards leaves a broken mix. A constraints file exported through
     PIP_CONSTRAINT lets pip's resolver pick the newest scipy / librosa / ...
     that still support numpy 1.26, and stops any dependency from upgrading
     torch.
+
+    Apple Silicon: same mechanism, for madmom (see MAC_ARM_NUMPY_PIN) and to
+    keep torch on its pin.
     """
-    if not IS_MAC or MAC_ARM:
+    if not IS_MAC:
         return
+    if MAC_ARM:
+        name, label = "arm-mac-constraints.txt", "Apple Silicon"
+        pins = MAC_ARM_TORCH_PIN + [MAC_ARM_NUMPY_PIN]
+    else:
+        name, label = "intel-mac-constraints.txt", "Intel Mac"
+        pins = MAC_INTEL_TORCH_PIN + [MAC_INTEL_NUMPY_PIN]
     # Engine mode: beside the interpreter, where the engine's run.sh looks for
     # it (sys.prefix moves with the engine, the file name does not).
     base = sys.prefix if TARGET_PYTHON else VENV_DIR
-    path = os.path.abspath(os.path.join(base, "intel-mac-constraints.txt"))
+    path = os.path.abspath(os.path.join(base, name))
     with open(path, "w") as f:
-        f.write("\n".join(MAC_INTEL_TORCH_PIN + [MAC_INTEL_NUMPY_PIN]) + "\n")
+        f.write("\n".join(pins) + "\n")
     # As a file:// URL: pip splits PIP_CONSTRAINT on whitespace, so a plain
     # path with a space in it ("~/My Projects/...") is read as two files.
     import pathlib
     os.environ["PIP_CONSTRAINT"] = pathlib.Path(path).as_uri()
-    log(f"Intel Mac: pip constrained to {', '.join(MAC_INTEL_TORCH_PIN + [MAC_INTEL_NUMPY_PIN])}")
+    log(f"{label}: pip constrained to {', '.join(pins)}")
 
 
 def dedupe_intel_mac_openmp():
@@ -731,7 +746,7 @@ def main():
         cuda_version = detect_gpu()
 
     create_venv()
-    pin_intel_mac_stack()
+    pin_mac_stack()
     install_pytorch(cuda_version, cpu_only=args.cpu_only)
     install_dependencies()
     dedupe_intel_mac_openmp()

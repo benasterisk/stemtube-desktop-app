@@ -27,16 +27,20 @@ export PYTHONUNBUFFERED=1
 export PYTHONIOENCODING=utf-8
 [ -n "${LANG:-}" ] || export LANG=en_US.UTF-8
 
-# Intel Macs: every pip run by the app (updater, on-demand components) must
-# keep the torch 2.2.2 / numpy 1.26 stack — see setup_desktop.py.
+# Every pip run by the app (updater, on-demand components) must keep the
+# pinned stack — torch 2.2.2 / numpy 1.26 on Intel, torch 2.7.0 / numpy 1.26
+# on Apple Silicon — see setup_desktop.py (pin_mac_stack).
 # As a file:// URL: pip splits PIP_CONSTRAINT on spaces, and the engine lives
 # under "Application Support/StemTube Desktop".
-if [ -f "$HERE/python/intel-mac-constraints.txt" ]; then
-    PIP_CONSTRAINT="$("$HERE/python/bin/python3" -c \
-        'import pathlib, sys; print(pathlib.Path(sys.argv[1]).as_uri())' \
-        "$HERE/python/intel-mac-constraints.txt")"
-    export PIP_CONSTRAINT
-fi
+for CONSTRAINTS in "$HERE/python/intel-mac-constraints.txt" \
+                   "$HERE/python/arm-mac-constraints.txt"; do
+    if [ -f "$CONSTRAINTS" ]; then
+        PIP_CONSTRAINT="$("$HERE/python/bin/python3" -c \
+            'import pathlib, sys; print(pathlib.Path(sys.argv[1]).as_uri())' \
+            "$CONSTRAINTS")"
+        export PIP_CONSTRAINT
+    fi
+done
 
 cd "$HERE/app" || exit 1
 exec "$HERE/python/bin/python3" app.py "$@"

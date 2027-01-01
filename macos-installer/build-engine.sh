@@ -107,12 +107,15 @@ export MACOSX_DEPLOYMENT_TARGET="$MACOS_FLOOR"
 ( cd "$ENGINE/app" && "$PY" setup_desktop.py --no-venv --bundle-ffmpeg --skip-models )
 
 # Same guard rails for the pip calls below (a file:// URL: pip splits
-# PIP_CONSTRAINT on spaces).
-CONSTRAINTS="$ENGINE/python/intel-mac-constraints.txt"
-if [ -f "$CONSTRAINTS" ]; then
-    PIP_CONSTRAINT="$("$PY" -c 'import pathlib, sys; print(pathlib.Path(sys.argv[1]).as_uri())' "$CONSTRAINTS")"
-    export PIP_CONSTRAINT
-fi
+# PIP_CONSTRAINT on spaces). One file per architecture, written by
+# setup_desktop.py (pin_mac_stack).
+for CONSTRAINTS in "$ENGINE/python/intel-mac-constraints.txt" \
+                   "$ENGINE/python/arm-mac-constraints.txt"; do
+    if [ -f "$CONSTRAINTS" ]; then
+        PIP_CONSTRAINT="$("$PY" -c 'import pathlib, sys; print(pathlib.Path(sys.argv[1]).as_uri())' "$CONSTRAINTS")"
+        export PIP_CONSTRAINT
+    fi
+done
 
 # Sampled instruments of the MIDI tracks. The app installs this itself on first
 # need (core/midi/soundfont.py), but there is no Intel-mac wheel: on a user's
