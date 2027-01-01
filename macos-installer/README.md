@@ -27,10 +27,9 @@ Requirements: **macOS 13.4 or later on Intel, macOS 14.0 or later on Apple
 Silicon** (measured on each engine, see `min_macos` below), about 3 GB of free
 disk space.
 
-**Status, January 2027: only the Intel engine is published** (built and
-tested on an Intel Mac, release `v2.3.0`). The Apple Silicon engine has been
-built and tested on an M1 and is not published yet: until it is, the app says
-on such a Mac that no engine is published for it. See
+**Status, January 2027: both engines are published** on release `v2.3.0`:
+Intel (built and tested on an Intel Mac, commit `3e22cac`) and Apple Silicon
+(built and tested on an M1, commit `d987180`). See
 [Publishing a release](#publishing-a-release).
 
 ### First launch: Gatekeeper

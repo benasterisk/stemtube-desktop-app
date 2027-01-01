@@ -12,6 +12,13 @@
       "sha256": "c27bfd559b412cc4e3791bf06249bf912952125c08d495e35d3865c07bae43d8",
       "size": 486892049,
       "min_macos": "13.4"
+    },
+    "arm64": {
+      "commit": "d987180",
+      "url": "https://github.com/benasterisk/stemtube-desktop-releases/releases/download/v2.3.0/StemTube-engine-macos-arm64.tar.gz",
+      "sha256": "bb4b133da674174001f4f45d170037b7c6e9d0463541aa4b1dd1cc4c5ebff33e",
+      "size": 374250089,
+      "min_macos": "14.0"
     }
   }
 }

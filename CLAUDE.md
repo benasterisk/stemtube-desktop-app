@@ -297,10 +297,13 @@ Rules that keep it correct:
   error — look at the Actions page before waiting for a run. Consequences:
   `build-macos.yml` has never run, the Intel engine and the `.dmg` on the
   release were built on a Mac and uploaded with `gh release upload`. The
-  Apple Silicon engine was built the same way on an M1 in January 2027 and
-  **is not published yet**: until `update/engine-macos.json` lists it, the
-  app tells such a Mac that no engine is published. Do not route the build
-  through another repository to get around it; the owner has to ask GitHub
+  Apple Silicon engine was built the same way on an M1 and published on
+  1 January 2027 (commit `d987180`, generation 1, listed in
+  `update/engine-macos.json`). The manifest was left at its target: an engine
+  at least as recent as the target has nothing to take, and regenerating it
+  for a target that changes no app file would make every installed Mac
+  download all its files again. Do not route the build through another
+  repository to get around the Actions problem; the owner has to ask GitHub
   Support.
 
 **Gotchas learned building the engine on Apple Silicon** (MacBook Air M1,

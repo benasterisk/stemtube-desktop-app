@@ -12,10 +12,9 @@ Two ways to run it:
 
 Status: validated end to end on an Intel Mac (December 2026), packaged app
 included, and published for Intel. **The Apple Silicon engine was built and
-tested on an M1 in January 2027 but is not published yet** (see
-[Known limitations](#known-limitations)): until it is, the app says on such a
-Mac that no engine is published and downloads nothing; run from source
-meanwhile.
+tested on an M1 and is published since January 2027**; it needs macOS 14.0
+or later (on an older macOS the app says so and downloads nothing: run from
+source).
 
 Two hardware targets:
 
@@ -293,16 +292,16 @@ with the time spent slowed down; a seek or a stop/play empties it.
   Gatekeeper asks the user to allow the first launch, see
   [The packaged app](#the-packaged-app). `macos-installer/build-app.sh` is
   ready for a certificate (`CODESIGN_IDENTITY`, `NOTARY_PROFILE`).
-- **The Apple Silicon engine is not published yet.** It was built and tested
-  on an M1 in January 2027 (`macos-installer/build-engine.sh`, 5 minutes;
-  torch 2.7.0, static arm64 ffmpeg; needs macOS 14.0 or later). The CI
-  workflow (`.github/workflows/build-macos.yml`) still cannot build it — the
-  repository's Actions page says *"GitHub Actions is currently disabled for
-  this repository. Please reach out to GitHub Support for assistance"* (the
-  repository setting itself is on; only GitHub can lift it), and the pushed
-  tag `macos-v2.3.0` triggered nothing. To publish that engine: run
-  `macos-installer/build-engine.sh` on an Apple Silicon Mac, then follow
-  *Publishing a release* in `macos-installer/README.md`.
+- **The Apple Silicon engine needs macOS 14.0 or later** (built and tested on
+  an M1 in January 2027 with `macos-installer/build-engine.sh`, 5 minutes;
+  torch 2.7.0, static arm64 ffmpeg). The engines are built on a Mac, not by
+  the CI workflow (`.github/workflows/build-macos.yml`), which still cannot
+  start — the repository's Actions page says *"GitHub Actions is currently
+  disabled for this repository. Please reach out to GitHub Support for
+  assistance"* (the repository setting itself is on; only GitHub can lift
+  it), and the pushed tag `macos-v2.3.0` triggered nothing. To publish a new
+  engine: run `macos-installer/build-engine.sh` on a Mac of that architecture,
+  then follow *Publishing a release* in `macos-installer/README.md`.
 - `use_gpu_for_extraction` in the settings has no effect on Intel macs
   (there is nothing to accelerate with).
 - **A git checkout is never updated by the in-app updater** (`core/updater.py`
