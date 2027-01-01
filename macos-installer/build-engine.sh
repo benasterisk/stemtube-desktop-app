@@ -159,8 +159,24 @@ for f in "$ENGINE/python/bin/"*; do
         rm -f "$f"
     fi
 done
+# What the smoke test's server run leaves beside app.py: the Friend edition
+# keeps its Flask secret key, its sessions and its logs there. Generated on
+# the build machine, they must not travel — a secret key shared by every
+# install least of all.
+( cd "$ENGINE/app" && rm -rf .secret_key flask_session logs )
 # Folders setup_desktop.py creates for a run-from-source checkout.
-( cd "$ENGINE/app" && rmdir core/downloads core/models logs flask_session 2>/dev/null || true )
+( cd "$ENGINE/app" && rmdir core/downloads core/models 2>/dev/null || true )
+# The updater relies on "engine == that commit": besides what this build adds
+# on purpose (static ffmpeg, Deno), the app tree holds nothing else.
+EXTRA="$(cd "$ENGINE/app" && find . -type f | sed 's|^\./||' | LC_ALL=C sort \
+    | LC_ALL=C comm -23 - <(git -C "$REPO" ls-tree -r -z --name-only "$REF" | tr '\0' '\n' | LC_ALL=C sort) \
+    | grep -v -E '^core/(ffmpeg/bin|deno)/' || true)"
+if [ -n "$EXTRA" ]; then
+    echo "error: files in the engine's app tree that are not in commit $COMMIT:" >&2
+    echo "$EXTRA" >&2
+    echo "(left by the smoke test? remove them above, or allow them here)" >&2
+    exit 1
+fi
 LEAKS="$(LC_ALL=C grep -rlF "$STAGE" "$ENGINE" 2>/dev/null | head -5 || true)"
 if [ -n "$LEAKS" ]; then
     echo "warning: build path still present in:"; echo "$LEAKS"
