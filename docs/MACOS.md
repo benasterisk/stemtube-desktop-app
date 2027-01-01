@@ -11,11 +11,11 @@ Two ways to run it:
   this page, from [Prerequisites](#prerequisites-from-source) on.
 
 Status: validated end to end on an Intel Mac (December 2026), packaged app
-included, and published for Intel. **The Apple Silicon engine is not built
-yet**: it needs an Apple Silicon Mac or the CI workflow, and GitHub Actions
-is currently disabled for this repository on GitHub's side (see
-[Known limitations](#known-limitations)). On such a Mac the app says that no
-engine is published and downloads nothing; run from source meanwhile.
+included, and published for Intel. **The Apple Silicon engine was built and
+tested on an M1 in January 2027 but is not published yet** (see
+[Known limitations](#known-limitations)): until it is, the app says on such a
+Mac that no engine is published and downloads nothing; run from source
+meanwhile.
 
 Two hardware targets:
 
@@ -42,8 +42,10 @@ engine.
   ```bash
   curl -fsSL https://raw.githubusercontent.com/benasterisk/stemtube-desktop-app/macos-variant/macos-installer/install.sh | bash
   ```
-- **Requirements**: macOS 13.4 or later on Intel (the floor is measured on the
-  engine's binaries at build time; onnxruntime sets it), about 3 GB of disk.
+- **Requirements**: macOS 13.4 or later on Intel, macOS 14.0 or later on Apple
+  Silicon (the floor is measured on the engine's binaries at build time;
+  onnxruntime sets it on Intel, torch, scipy, onnxruntime and PyAV on Apple
+  Silicon), about 3 GB of disk.
 - **Where things are**: engine in
   `~/Library/Application Support/StemTube Desktop/engine`, library and
   settings in `…/StemTube Desktop/data`, logs in
@@ -175,6 +177,14 @@ to quit cleanly.
   Make sure you run an **arm64**
   Python — `python3 -c "import platform; print(platform.machine())"` must
   print `arm64`, not `x86_64` (Rosetta). Setup warns if it detects Rosetta.
+- **numpy is pinned to 1.26.4** here too: madmom is compiled against it, and
+  without the pin pip upgrades numpy to 2.x under it (madmom then fails at
+  import: "numpy.dtype size changed"). The setup writes
+  `venv/arm-mac-constraints.txt` (torch, torchaudio, numpy) and exports it as
+  `PIP_CONSTRAINT`, exactly as on Intel. To add a package by hand later:
+  ```bash
+  PIP_CONSTRAINT=venv/arm-mac-constraints.txt venv/bin/pip install <package>
+  ```
 - Extraction defaults to **CPU** (already fast on M-chips). To test GPU
   acceleration through Metal/MPS:
   ```bash
@@ -283,17 +293,16 @@ with the time spent slowed down; a seek or a stop/play empties it.
   Gatekeeper asks the user to allow the first launch, see
   [The packaged app](#the-packaged-app). `macos-installer/build-app.sh` is
   ready for a certificate (`CODESIGN_IDENTITY`, `NOTARY_PROFILE`).
-- **No Apple Silicon engine yet.** The recipe is written (torch 2.7.0, static
-  arm64 ffmpeg, `macos-installer/build-engine.sh`) but has never run: no
-  Apple Silicon Mac at hand, and the CI workflow
-  (`.github/workflows/build-macos.yml`) cannot start — the repository's
-  Actions page says *"GitHub Actions is currently disabled for this
-  repository. Please reach out to GitHub Support for assistance"* (the
-  repository setting itself is on; only GitHub can lift it). The pushed tag
-  `macos-v2.3.0` therefore triggered nothing. To publish that engine: run
-  `macos-installer/build-engine.sh` on an Apple Silicon Mac, or re-push the
-  tag once Actions works again, then follow *Publishing a release* in
-  `macos-installer/README.md`.
+- **The Apple Silicon engine is not published yet.** It was built and tested
+  on an M1 in January 2027 (`macos-installer/build-engine.sh`, 5 minutes;
+  torch 2.7.0, static arm64 ffmpeg; needs macOS 14.0 or later). The CI
+  workflow (`.github/workflows/build-macos.yml`) still cannot build it — the
+  repository's Actions page says *"GitHub Actions is currently disabled for
+  this repository. Please reach out to GitHub Support for assistance"* (the
+  repository setting itself is on; only GitHub can lift it), and the pushed
+  tag `macos-v2.3.0` triggered nothing. To publish that engine: run
+  `macos-installer/build-engine.sh` on an Apple Silicon Mac, then follow
+  *Publishing a release* in `macos-installer/README.md`.
 - `use_gpu_for_extraction` in the settings has no effect on Intel macs
   (there is nothing to accelerate with).
 - **A git checkout is never updated by the in-app updater** (`core/updater.py`

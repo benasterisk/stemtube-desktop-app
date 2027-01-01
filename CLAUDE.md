@@ -191,7 +191,8 @@ Platform facts baked into the code:
   last release with macOS x86_64 wheels (`setup_desktop.py`). **Apple
   Silicon: pinned to 2.7.0**, the Linux engine's pin, for the same reason
   (from 2.8 torchaudio needs torchcodec + FFmpeg shared libs and Demucs dies
-  at `load_track`). Never built nor tried on Apple Silicon hardware.
+  at `load_track`). Built and validated on an M1 in January 2027 (see the
+  Apple Silicon gotchas below).
 - **madmom**: PyPI 0.16.1 doesn't build under PEP 517 on macOS either → git
   build with `--no-build-isolation` (same recipe as the Linux AppImage).
   Requires Xcode CLT (clang); setup checks for it.
@@ -256,7 +257,7 @@ Rules that keep it correct:
   "Application Support/StemTube Desktop": a plain path made every pip call of
   the app fail ("Could not open constraint file: …/Application"). It is
   exported as a `file://` URL (`run.sh`, `setup_desktop.py:
-  pin_intel_mac_stack`). Always test the shell with `STEMTUBE_SUPPORT_DIR`
+  pin_mac_stack`). Always test the shell with `STEMTUBE_SUPPORT_DIR`
   pointing at a folder **with a space in its name**.
 - **Ignored signals survive `exec`.** The shell ignores SIGTERM/SIGINT/SIGHUP
   (handled by dispatch sources) and SIGPIPE; spawned without
@@ -295,10 +296,56 @@ Rules that keep it correct:
   answers `enabled: true`. A pushed tag creates no run, no check suite and no
   error — look at the Actions page before waiting for a run. Consequences:
   `build-macos.yml` has never run, the Intel engine and the `.dmg` on the
-  release were built on a Mac and uploaded with `gh release upload`, and
-  **there is no Apple Silicon engine** (the app tells such a Mac so). Do not
-  route the build through another repository to get around it; the owner has
-  to ask GitHub Support.
+  release were built on a Mac and uploaded with `gh release upload`. The
+  Apple Silicon engine was built the same way on an M1 in January 2027 and
+  **is not published yet**: until `update/engine-macos.json` lists it, the
+  app tells such a Mac that no engine is published. Do not route the build
+  through another repository to get around it; the owner has to ask GitHub
+  Support.
+
+**Gotchas learned building the engine on Apple Silicon** (MacBook Air M1,
+8 GB, macOS 14.4, January 2027 — the first arm64 build; don't rediscover
+them):
+- **numpy must stay 1.26.x on Apple Silicon too.** torch 2.7.0 accepts
+  NumPy 2, but madmom is compiled against 1.26 and nothing held numpy
+  there: pip installed scipy/librosa releases that require NumPy 2, and the
+  madmom install upgraded numpy under the extension it had just compiled
+  (`numpy.dtype size changed, may indicate binary incompatibility` at
+  import). `setup_desktop.py: pin_mac_stack()` now writes
+  `arm-mac-constraints.txt` (torch 2.7.0, torchaudio 2.7.0, numpy 1.26.4),
+  the Apple Silicon twin of `intel-mac-constraints.txt`; `build-engine.sh`
+  and the engine's `run.sh` export whichever is there. Resulting stack:
+  scipy 1.17.1, as on Windows.
+- **The smoke test starts the real server: it must not change the engine.**
+  The Friend edition upgrades yt-dlp in the background at every start; that
+  pip run outlived the test server and rewrote `yt_dlp` while the build was
+  cleaning and packing. The test server runs with `PIP_NO_INDEX=1`, and the
+  test waits until no process of the engine is left.
+- **Nothing generated on the build machine travels.** The Friend edition
+  keeps `.secret_key`, `flask_session/` and `logs/` beside `app.py`: its
+  first engine was packed with the build Mac's secret key, sessions and
+  logs. `build-engine.sh` removes them and **fails** when the app tree holds
+  anything but the commit plus `core/ffmpeg/bin/` and `core/deno/`. (This
+  edition keeps them in the data folder and never had the problem; the
+  check is there for both.)
+- **The Apple Silicon engine needs macOS 14.0.** Measured floor: torch
+  2.7.0's `libomp.dylib` (even in its `macosx_11_0` wheel), scipy,
+  onnxruntime and PyAV are macOS 14 binaries, and `lower-floor` found no
+  macOS 11 wheel of the last three (it does not try 12 or 13). An M1 still
+  on macOS 11–13 cannot run this engine; the app says so (`min_macos`).
+- **A bare Mac has no developer tools.** The first `git` or `clang` call,
+  even over SSH, opens the "Command Line Tools" install dialog on the Mac's
+  screen; someone has to accept it there.
+- **Measured on the M1**: engine build 5 min (15 on the Intel i5), archive
+  356 MB, 1.1 GB installed. Shell + engine served from the same Mac:
+  installed in 5 s, interface up 12 s after the first start.
+- **Validated end to end on that M1**: the shell installed the engine from
+  a local index (`STEMTUBE_ENGINE_INDEX_URL`), then a 3-minute sung track
+  went through htdemucs_6s on CPU, lyrics (faster-whisper beside torch in
+  the server process: no OpenMP clash on Apple Silicon), madmom beats,
+  chords, MIDI companions and the mixer artifacts in 4 min 40 s; the mixer
+  loaded, and quitting left no process. Not exercised: MPS
+  (`STEMTUBE_USE_MPS=1`), an update through `manifest-macos.json`.
 
 **Gotchas learned validating the from-source variant on a real Intel Mac**
 (Hackintosh i5-7400, 8 GB, macOS 15 — don't rediscover them):

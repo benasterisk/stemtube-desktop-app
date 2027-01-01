@@ -23,13 +23,15 @@ self-contained engine that matches the Mac on its first launch.
 Nothing else to install: no Python, no Homebrew, no ffmpeg, no Xcode tools.
 Later launches take a few seconds and need no network.
 
-Requirements: **macOS 13.4 or later on Intel** (measured on the engine, see
-`min_macos` below), about 3 GB of free disk space.
+Requirements: **macOS 13.4 or later on Intel, macOS 14.0 or later on Apple
+Silicon** (measured on each engine, see `min_macos` below), about 3 GB of free
+disk space.
 
-**Status, December 2026: only the Intel engine is published** (built and
-tested on an Intel Mac, release `v2.3.0`). The Apple Silicon engine has never
-been built: on such a Mac the app says that no engine is published for it.
-See [Building](#building) for what is missing.
+**Status, January 2027: only the Intel engine is published** (built and
+tested on an Intel Mac, release `v2.3.0`). The Apple Silicon engine has been
+built and tested on an M1 and is not published yet: until it is, the app says
+on such a Mac that no engine is published for it. See
+[Publishing a release](#publishing-a-release).
 
 ### First launch: Gatekeeper
 
@@ -123,8 +125,11 @@ Both need only the Xcode Command Line Tools. `build-engine.sh`:
   older macOS when one exists (scipy), compiles what must be compiled with a
   macOS 11 deployment target, then **measures** the real floor on every binary
   and writes it to `stemtube-engine.json` (`min_macos`);
-- runs `smoke-test.sh`, strips bytecode caches and dead console scripts, and
-  packs the archive with its `.sha256`.
+- runs `smoke-test.sh` (the real server, with pip cut off from the network so
+  that it cannot change the engine), removes what that server left beside
+  `app.py`, strips bytecode caches and dead console scripts, **refuses an app
+  tree that is not the commit plus ffmpeg**, and packs the archive with its
+  `.sha256`.
 
 An engine can only be built on its own architecture. The Intel one can be
 built on any Intel Mac; the Apple Silicon one needs an Apple Silicon Mac or the
